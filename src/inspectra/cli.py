@@ -15,9 +15,10 @@ from typing import Any, cast
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
+from typing_extensions import Never
 
 from inspectra import __version__
-from inspectra.models import ScanResult, Severity
+from inspectra.models import ScanResult, Severity, Target
 from inspectra.report import html_report, json_report, markdown_report, sarif_report
 from inspectra.utils import TargetValidationError, normalize_target
 
@@ -28,6 +29,32 @@ if sys.platform == "win32":
         _s = cast(Any, _stream)
         if hasattr(_s, "reconfigure"):
             _s.reconfigure(encoding="utf-8", errors="replace")
+
+
+class InspectraArgumentParser(argparse.ArgumentParser):
+    """ArgumentParser with a friendly hint when a URL is passed as the command."""
+
+    def error(self, message: str) -> Never:
+        if "the following arguments are required: command" in message:
+            print(
+                "Error: missing subcommand. Did you mean:\n"
+                "  inspectra scan <target> --yes\n"
+                "Run 'inspectra --help' for usage.\n"
+                f"Underlying error: {message}",
+                file=sys.stderr,
+            )
+            self.exit(2)
+        if "invalid choice: 'https://" in message or "invalid choice: 'http://" in message:
+            print(
+                "Error: it looks like you passed a URL as the command. Did you mean:\n"
+                "  inspectra scan <target> --yes\n"
+                "Run 'inspectra --help' for usage.\n"
+                f"Underlying error: {message}",
+                file=sys.stderr,
+            )
+            self.exit(2)
+        super().error(message)
+
 
 CONFIG_DIR = Path.home() / ".config" / "inspectra"
 CONFIG_FILE = CONFIG_DIR / "config.json"
@@ -59,7 +86,7 @@ SEVERITY_ORDER = {
 
 def build_parser() -> argparse.ArgumentParser:
     """Build the command-line argument parser."""
-    parser = argparse.ArgumentParser(
+    parser = InspectraArgumentParser(
         prog="inspectra",
         description=(
             "Open-source explainable security assessment framework. "
@@ -68,8 +95,15 @@ def build_parser() -> argparse.ArgumentParser:
         epilog=(
             "Examples:\n"
             "  inspectra scan https://example.com --yes\n"
-            "  inspectra scan https://example.com --format sarif --fail-on high\n"
-            "  inspectra scan --replay evidence.jsonl\n"
+            "  inspectra scan https://example.com --yes --skip-ports\n"
+            "  inspectra scan 10.0.0.5 --yes --ports 80,443,8080\n"
+            "  inspectra scan example.com --yes --top-ports 200\n"
+            "  inspectra scan https://example.com --yes --directories\n"
+            "  inspectra scan https://example.com --yes --format sarif -o out/report.sarif\n"
+            "  inspectra scan https://example.com --yes --fail-on high\n"
+            "  inspectra scan https://example.com --yes --save-baseline baseline.json\n"
+            "  inspectra scan https://example.com --yes --baseline baseline.json --fail-on high\n"
+            "  inspectra scan http://127.0.0.1:8001 --yes --allow-private --authorized\n"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -84,60 +118,87 @@ def build_parser() -> argparse.ArgumentParser:
     scan = subparsers.add_parser(
         "scan",
         help="Run a security assessment against a target.",
+        epilog=(
+            "Examples:\n"
+            "  inspectra scan https://example.com --yes\n"
+            "  inspectra scan https://example.com --yes --skip-ports\n"
+            "  inspectra scan 10.0.0.5 --yes --ports 80,443,8080\n"
+            "  inspectra scan example.com --yes --top-ports 200\n"
+            "  inspectra scan https://example.com --yes --directories\n"
+            "  inspectra scan https://example.com --yes --format sarif -o out/report.sarif\n"
+            "  inspectra scan https://example.com --yes --fail-on high\n"
+            "  inspectra scan https://example.com --yes --save-baseline baseline.json\n"
+            "  inspectra scan https://example.com --yes --baseline baseline.json --fail-on high\n"
+            "  inspectra scan http://127.0.0.1:8001 --yes --allow-private --authorized\n"
+        ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
     target_group = scan.add_argument_group("TARGET")
     target_group.add_argument(
         "target",
-        help="Domain, IP address or URL to assess (e.g. example.com).",
+        help="Target hostname, IP or URL to assess. Use a URL scheme (http:// or "
+        "https://) when you want a specific protocol; otherwise https is assumed "
+        "and the host is probed on port 443. Only scan systems you own or are "
+        "explicitly authorized to test.",
     )
 
     run_group = scan.add_argument_group("WHAT TO RUN")
     run_group.add_argument(
         "--ports",
-        help="PORTS comma-separated port list for Nmap (e.g. 80,443,8080).",
+        help="PORTS comma-separated port list for Nmap (e.g. 80,443,8080). "
+        "Requires the nmap binary to be installed. Use when you want to probe "
+        "specific ports instead of the default top-1000.",
     )
     run_group.add_argument(
         "--top-ports",
         type=int,
         default=1000,
-        help="N scan the N most common ports with Nmap (default: 1000).",
+        help="N scan the N most common ports with Nmap (default: 1000). "
+        "Requires nmap; combined with --skip-ports this is ignored.",
     )
     run_group.add_argument(
         "--skip-ports",
         action="store_true",
-        help="Skip Nmap port discovery (useful when Nmap is not installed).",
+        help="Skip Nmap port discovery entirely. Use this when nmap is not "
+        "installed or you only want HTTP-level checks (headers, robots, "
+        "directories).",
     )
     run_group.add_argument(
         "--directories",
         action="store_true",
-        help="Probe a curated wordlist of common paths (rate-limited, GET-only).",
+        help="Probe a curated wordlist of common paths (/admin, /.git/, "
+        "/.env, etc.) with rate-limited GET requests. Opt-in because it "
+        "makes more requests than header checks alone.",
     )
     run_group.add_argument(
         "--directory-wordlist",
-        help="PATH custom wordlist for --directories (one path per line, # comments allowed).",
+        help="PATH custom wordlist for --directories (one path per line, "
+        "# comments allowed). Replaces the default directory wordlist.",
     )
     run_group.add_argument(
         "--concurrency",
         dest="concurrency",
         type=int,
         default=4,
-        help="N max concurrent checks per target (default: 4).",
+        help="N max concurrent checks per target (default: 4). Lower this "
+        "if the target rate-limits you; raise it for faster scans.",
     )
     run_group.add_argument(
         "--delay",
         dest="delay",
         type=float,
         default=0.2,
-        help="SECONDS delay between per-host requests (default: 0.2).",
+        help="SECONDS delay between per-host requests (default: 0.2). "
+        "Increase to be more polite to slow targets.",
     )
     run_group.add_argument(
         "--rules-dir",
         dest="rules_dir",
         action="append",
         metavar="PATH",
-        help="PATH load custom checks from this directory (repeatable).",
+        help="PATH load custom checks from this directory (repeatable). "
+        "See docs/writing-a-check.md for the check module contract.",
     )
     run_group.add_argument(
         "--list-checks",
@@ -150,100 +211,118 @@ def build_parser() -> argparse.ArgumentParser:
         "--format",
         dest="report_format",
         default="html",
-        help="FORMAT html | json | markdown | sarif (default: html).",
+        help="FORMAT html | json | markdown | sarif (default: html). "
+        "Use json for machine parsing, sarif for CI code-scanning upload.",
     )
     output_group.add_argument(
         "-o",
         "--output",
         dest="output_path",
         metavar="PATH",
-        help="PATH write a single-format report to this exact path (requires a single format).",
+        help="PATH write a single-format report to this exact file path "
+        "(requires a single --format). Bypasses the run-history layout; "
+        "use for CI artifact output.",
     )
     output_group.add_argument(
         "--output-dir",
         default=DEFAULT_OUTPUT_DIR,
-        help=f"DIR directory for reports (default: {DEFAULT_OUTPUT_DIR}/).",
+        help=f"DIR base directory for run history (default: "
+        f"{DEFAULT_OUTPUT_DIR}/). Each scan is saved under runs/<timestamp>_"
+        f"<target>/ and mirrored to latest/. Use -o to write one file.",
     )
     output_group.add_argument(
         "--save-baseline",
         dest="save_baseline",
         metavar="PATH",
-        help="PATH write baseline fingerprint file to PATH after scanning.",
+        help="PATH write baseline fingerprint file to PATH after scanning. "
+        "Use on a first scan so later scans can diff against it with "
+        "--baseline.",
     )
     output_group.add_argument(
         "--baseline",
         dest="baseline",
         metavar="PATH",
-        help="PATH compare against a baseline file; only new findings count toward fail-on.",
+        help="PATH compare against a baseline file; only new findings count "
+        "toward fail-on. Pair with --save-baseline from a prior scan.",
     )
     output_group.add_argument(
         "--save-fixtures",
         dest="save_fixtures",
         metavar="DIR",
-        help="DIR record every HTTP request/response to DIR for later replay.",
+        help="DIR record every HTTP request/response to DIR for later replay. "
+        "Creates replay fixtures so future runs can go offline.",
     )
     output_group.add_argument(
         "--replay",
         dest="replay_dir",
         metavar="DIR",
-        help="DIR replay all HTTP requests from DIR fixtures (offline, no network).",
+        help="DIR replay all HTTP requests from DIR fixtures (offline, no "
+        "network). dns, ports and tls checks are skipped in replay mode.",
     )
     output_group.add_argument(
         "--no-findings",
         action="store_true",
-        help="Suppress the findings table (summary panel still prints).",
+        help="Suppress the terminal findings table. The summary panel still "
+        "prints; useful when you only need the report files.",
     )
     output_group.add_argument(
         "--findings-limit",
         dest="findings_limit",
         type=int,
         default=25,
-        help="N max findings to print in the terminal table (default: 25).",
+        help="N max findings to print in the terminal table (default: 25). "
+        "Use with --no-findings=0 to see everything.",
     )
     output_group.add_argument(
         "--quiet",
         action="store_true",
-        help="Print the summary panel and counts only (CI logs).",
+        help="Print the summary panel and counts only (CI logs). Omits the "
+        "findings table entirely.",
     )
 
     safety_group = scan.add_argument_group("SAFETY")
     safety_group.add_argument(
         "--yes",
         action="store_true",
-        help="Accept the authorization agreement without prompting.",
+        help="Accept the authorization agreement without prompting. Required "
+        "on first run; after that consent is persisted to ~/.config/inspectra.",
     )
     safety_group.add_argument(
         "--verbose",
         action="store_true",
-        help="Enable debug logging.",
+        help="Enable debug logging to inspectra.log inside the output dir.",
     )
     safety_group.add_argument(
         "--fail-on",
         dest="fail_on",
         default="high",
         choices=["none", "low", "medium", "high"],
-        help="LEVEL exit non-zero when findings at or above this severity exist: "
-        "none|low|medium|high (default: high).",
+        help="LEVEL exit non-zero when findings at or above this severity "
+        "exist: none|low|medium|high (default: high). Use --fail-on high in "
+        "CI to fail the build on actionable findings.",
     )
     safety_group.add_argument(
         "--allow-private",
         action="store_true",
-        help="Allow scanning private/loopback/local addresses (home-lab only).",
+        help="Allow scanning private/loopback/local addresses (home-lab "
+        "only). Blocked by default to prevent accidental SSRF against "
+        "internal networks.",
     )
     safety_group.add_argument(
         "--authorized",
         action="store_true",
-        help="Required with --allow-private; confirms explicit authorization.",
+        help="Required with --allow-private; confirms explicit authorization to scan the target.",
     )
     safety_group.add_argument(
         "--no-redact",
         action="store_true",
-        help="Disable secret redaction in evidence (debug only).",
+        help="Disable secret redaction in evidence (debug only). Not for production use.",
     )
     safety_group.add_argument(
         "--allow-insecure",
         action="store_true",
-        help="Accept self-signed / untrusted TLS certificates (lab only).",
+        help="Accept self-signed / untrusted TLS certificates (lab only). "
+        "Do not use against production targets.",
     )
     return parser
 
@@ -411,13 +490,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif fmt == "sarif":
             sarif_report.write(result, output_path)
         console.print(f"Report written to [cyan]{output_path.resolve()}[/]")
+        _print_summary(
+            result,
+            output_path.parent,
+            output_path.parent,
+            output_path.parent,
+            args,
+            print_next=False,
+        )
     else:
         output_dir = Path(args.output_dir)
-        output_dir.mkdir(parents=True, exist_ok=True)
-        _setup_logging(args.verbose, output_dir / "inspectra.log")
-        _write_reports(result, output_dir, args.report_format)
-        if not args.quiet:
-            _print_summary(result, output_dir, args)
+        run_dir, latest_dir = _setup_run_dirs(output_dir, target)
+        _setup_logging(args.verbose, run_dir / "inspectra.log")
+        _write_reports(result, run_dir, args.report_format, run_path=str(run_dir.resolve()))
+        _mirror_latest(run_dir, latest_dir, args.report_format)
+        _append_history(latest_dir.parent, latest_dir, target, result, args.report_format)
+        _print_summary(result, run_dir, output_dir, latest_dir, args)
 
     baseline_summary: dict[str, int] | None = None
     if args.save_baseline:
@@ -451,9 +539,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         for finding, fd in zip(result.findings, finding_dicts, strict=True):
             baseline_status = fd.get("_baseline_status")
             finding._baseline_status = baseline_status if isinstance(baseline_status, str) else None
-
-    if output_dir is not None and args.quiet:
-        _print_summary(result, output_dir, args)
 
     from inspectra.baseline import failing_severity
 
@@ -512,7 +597,9 @@ def _setup_logging(verbose: bool, log_path: Path) -> None:
     logging.basicConfig(level=level, handlers=[file_handler, stderr_handler])
 
 
-def _write_reports(result: ScanResult, output_dir: Path, report_format: str) -> None:
+def _write_reports(
+    result: ScanResult, output_dir: Path, report_format: str, run_path: str | None = None
+) -> None:
     """Write reports in all requested formats (comma-separated or repeated).
 
     JSON is always written; human-readable formats are written on request.
@@ -520,7 +607,7 @@ def _write_reports(result: ScanResult, output_dir: Path, report_format: str) -> 
     formats = [f.strip().lower() for f in report_format.split(",") if f.strip()]
     if not formats:
         formats = ["markdown"]
-    json_report.write(result, output_dir / "report.json")
+    json_report.write(result, output_dir / "report.json", run_path=run_path)
     if "markdown" in formats:
         markdown_report.write(result, output_dir / "report.md")
     if "html" in formats:
@@ -550,8 +637,20 @@ def _title_text(title: str, width: int = 40) -> str:
     return title[:cut]
 
 
-def _print_summary(result: ScanResult, output_dir: Path, args: argparse.Namespace) -> None:
-    """Print the scan summary panel and, unless quiet, the findings table."""
+def _print_summary(
+    result: ScanResult,
+    run_dir: Path,
+    base_dir: Path,
+    latest_dir: Path,
+    args: argparse.Namespace,
+    print_next: bool = True,
+) -> None:
+    """Print the scan summary panel, findings table, and Next: lines.
+
+    Prints exactly once per scan. In --quiet mode prints counts only (no
+    findings table, no Next: lines). Unless --no-findings, prints a compact
+    findings list sorted by severity, respecting --findings-limit.
+    """
     grid = Table.grid(padding=(0, 2))
     grid.add_column(style="bold")
     grid.add_column()
@@ -565,30 +664,123 @@ def _print_summary(result: ScanResult, output_dir: Path, args: argparse.Namespac
     console.print(
         Panel(grid, title=f"Scan complete - {result.target.hostname}", border_style="blue")
     )
-    console.print(f"Reports written to [cyan]{output_dir.resolve()}[/]")
 
-    if args.quiet or args.no_findings:
+    if args.quiet:
+        console.print(f"Report path: [cyan]{run_dir.resolve()}[/]")
         return
 
-    ordered = sorted(
-        result.findings,
-        key=lambda f: (SEVERITY_ORDER[f.severity], f.rule_id, f.title),
-    )
-    if not ordered:
-        return
-
-    if not ordered:
-        return
-
-    console.print("[bold]Sev   Rule     Title                                       Where[/]")
-    console.print("[bold]-" * 78 + "[/]")
-    limit = max(0, args.findings_limit)
-    for finding in ordered[:limit]:
-        style = SEVERITY_STYLE.get(finding.severity.value.upper(), "white")
-        sev_text = f"[{style}]{finding.severity.value.upper():<5}[/]"
+    if args.no_findings:
         console.print(
-            f"{sev_text} {finding.rule_id:<8} {_title_text(finding.title, 38)} "
-            f"{_where_text(finding.evidence, 38)}"
+            "[dim]Findings table suppressed by --no-findings. See the report file for details.[/]"
         )
-    if len(ordered) > limit:
-        console.print(f"... and {len(ordered) - limit} more - see the report")
+    else:
+        ordered = sorted(
+            result.findings,
+            key=lambda f: (SEVERITY_ORDER[f.severity], f.rule_id, f.title),
+        )
+        if not ordered:
+            console.print("[dim]No findings were recorded.[/]")
+        else:
+            console.print()
+            console.print("[bold]Sev   Rule     Title                                     Where[/]")
+            console.print("[bold]-" * 78 + "[/]")
+            limit = max(0, args.findings_limit)
+            for finding in ordered[:limit]:
+                style = SEVERITY_STYLE.get(finding.severity.value.upper(), "white")
+                sev_text = f"[{style}]{finding.severity.value.upper():<5}[/]"
+                console.print(
+                    f"{sev_text} {finding.rule_id:<8} "
+                    f"{_title_text(finding.title, 44)} {_where_text(finding.evidence, 36)}"
+                )
+            if len(ordered) > limit:
+                console.print(f"... and {len(ordered) - limit} more - see the report")
+
+    # Next: lines
+    if print_next:
+        console.print()
+        console.print("[bold]Next:[/]")
+        console.print(f"  Open report:  [cyan]{run_dir.resolve()}[/]")
+        if args.report_format == "html" or "html" in formats_from_args(args):
+            console.print(f"  Open HTML:    [cyan]{run_dir.resolve() / 'report.html'}[/]")
+        console.print(
+            f"  Re-run JSON:  inspectra scan {result.target.input} --yes "
+            f"--format json -o {run_dir.resolve() / 'report.json'}"
+        )
+        console.print(
+            f"  Re-run SARIF: inspectra scan {result.target.input} --yes "
+            f"--format sarif -o {run_dir.resolve() / 'report.sarif'}"
+        )
+        console.print(
+            f"  History:      [cyan]{latest_dir.resolve()}[/] "
+            f"(latest run) and [cyan]{base_dir.resolve()}[/] (all runs)"
+        )
+
+
+def formats_from_args(args: argparse.Namespace) -> list[str]:
+    """Return the list of requested report formats from args."""
+    return [f.strip().lower() for f in args.report_format.split(",") if f.strip()]
+
+
+def _safe_target_name(target: Target) -> str:
+    """Return a filesystem-safe target name for run directories."""
+    name = target.input.replace("://", "_").replace(":", "_").replace("/", "_")
+    return name[:60] if len(name) > 60 else name
+
+
+def _setup_run_dirs(output_dir: Path, target: Target) -> tuple[Path, Path]:
+    """Create a timestamped run directory and the latest/ mirror dir.
+
+    Returns (run_dir, latest_dir).
+    """
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    safe = _safe_target_name(target)
+    run_dir = output_dir / "runs" / f"{timestamp}_{safe}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    latest_dir = output_dir / "latest"
+    latest_dir.mkdir(parents=True, exist_ok=True)
+    return run_dir, latest_dir
+
+
+def _mirror_latest(run_dir: Path, latest_dir: Path, report_format: str) -> None:
+    """Copy this run's report files into latest/ so it always reflects the
+    most recent scan."""
+    import shutil
+
+    # JSON is always written; mirror all report formats that exist.
+    for fmt in ("json", "html", "markdown", "sarif"):
+        src = run_dir / f"report.{fmt}"
+        dst = latest_dir / f"report.{fmt}"
+        if src.exists():
+            shutil.copy2(src, dst)
+
+
+def _append_history(
+    output_dir: Path,
+    latest_dir: Path,
+    target: Target,
+    result: ScanResult,
+    report_format: str,
+) -> None:
+    """Append a history entry to output_dir/history.jsonl."""
+    import json as _json
+
+    entry = {
+        "timestamp": result.metadata.started_at.isoformat(),
+        "target": target.input,
+        "hostname": target.hostname,
+        "port": target.port,
+        "scheme": target.scheme,
+        "posture_score": result.posture_score,
+        "grade": result.grade,
+        "total_findings": result.total_findings,
+        "high": result.count_by_severity(Severity.HIGH),
+        "medium": result.count_by_severity(Severity.MEDIUM),
+        "low": result.count_by_severity(Severity.LOW),
+        "info": result.count_by_severity(Severity.INFO),
+        "duration_seconds": result.metadata.duration_seconds,
+        "run_dir": str(latest_dir.resolve()),
+        "format": report_format,
+    }
+    history_path = output_dir / "history.jsonl"
+    with history_path.open("a", encoding="utf-8") as fh:
+        fh.write(_json.dumps(entry) + "\n")

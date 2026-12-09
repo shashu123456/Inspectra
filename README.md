@@ -19,20 +19,39 @@ pip install inspectra-cli
 inspectra scan http://127.0.0.1:8001 --yes --skip-ports --allow-private --authorized --format html
 ```
 
-Open `inspectra-report/report.html`. A live, recorded sample report is available on the [project site](https://shashu123456.github.io/Inspectra/).
+Open `inspectra-report/latest/report.html`. Each scan is saved under
+`inspectra-report/runs/<timestamp>_<target>/` and mirrored to
+`inspectra-report/latest/`. Run history is appended to
+`inspectra-report/history.jsonl`.
+
+A live, recorded sample report is available on the [project site](https://shashu123456.github.io/Inspectra/).
 
 ## Example output
 
 ```text
-Target   http://127.0.0.1:8001
-Posture  61.6 / 100 - D
-Summary  3 findings · 0 high · 2 medium · 0 low · 1 info
+Scan complete - 127.0.0.1
+Target           127.0.0.1 - http://127.0.0.1:8001
+Posture          61.6 / 100 - D
+HIGH findings    0
+MEDIUM findings  2
+LOW findings     0
+INFO findings    1
+Elapsed          3.2s
+Checks run       7
+Skipped          none
 
-medium  HDR-001  Missing security header: Strict-Transport-Security
-info    HTP-003  Web server software disclosed (with version)
-medium  TLS-001  HTTPS not available
+Sev   Rule     Title                                     Where
+MEDIUM HDR-001  Missing security header: Header not present in the HTTP
+MEDIUM TLS-001  HTTPS not available TLS handshake to 127.0.0.1:8001 failed
+INFO   HTP-003  Web server software disclosed (with Server: Python/3.11.9
 
-Reports written to inspectra-report
+Next:
+  Open report:  /path/to/inspectra-report/runs/<ts>_127_0_0_1_8001
+  Open HTML:    /path/to/inspectra-report/runs/<ts>_127_0_0_1_8001/report.html
+  Re-run JSON:  inspectra scan http://127.0.0.1:8001 --yes --format json -o /path/to/runs/<ts>/report.json
+  Re-run SARIF: inspectra scan http://127.0.0.1:8001 --yes --format sarif -o /path/to/runs/<ts>/report.sarif
+  History:      /path/to/inspectra-report/latest (latest run)
+                /path/to/inspectra-report (all runs)
 ```
 
 Every finding carries a rule ID, severity, confidence, evidence, why it matters, a recommendation, a fingerprint and a SHA-256 `evidence_hash`. See the [sample JSON report](https://github.com/shashu123456/Inspectra/blob/main/docs/reports/target1.json).
@@ -92,6 +111,29 @@ Four additional lab targets are present but **not measured on this platform** (T
   with:
     sarif_file: inspectra.sarif
 ```
+
+### Use as a GitHub Action
+
+Inspectra is also available as a composite GitHub Action for scanning in CI
+and uploading results to GitHub Code Scanning:
+
+```yaml
+- uses: shashu123456/Inspectra@main
+  with:
+    target: https://example.com
+    fail-on: high
+    format: sarif
+```
+
+**Publishing to the GitHub Actions Marketplace:**
+
+1. Ensure `action.yml` is at the repo root with `name`, `description`, `inputs`, `branding`, and `runs` defined.
+2. Tag a release: `git tag v2.x.x && git push origin v2.x.x`
+3. Create a GitHub Release from the tag.
+4. In the release flow, the action is automatically published to the
+   [GitHub Actions Marketplace](https://github.com/marketplace) when the
+   release is published (or publish manually via the Marketplace dashboard).
+5. Users reference it as `shashu123456/Inspectra@v2.x.x` in their workflows.
 
 ## Baselines
 

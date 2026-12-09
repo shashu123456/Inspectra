@@ -4,6 +4,23 @@ All notable changes to Inspectra are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [2.3.7] - 2026-12-09
+
+### Added
+
+- **CLI help (nmap-style):** `inspectra --help` and `inspectra scan --help` show copy-paste examples (basic scan, `--skip-ports`, `--ports`, `--top-ports`, `--directories`, `--format sarif -o`, `--fail-on high`, `--save-baseline`/`--baseline`, private lab flags).
+- **Per-arg help text:** every scan argument now explains what it does and when to use it (ports/top-ports/skip-ports/directories/format/-o/--output-dir/baseline/save-baseline/fail-on/allow-private/authorized/yes/replay/save-fixtures/concurrency/delay/no-findings/findings-limit/quiet).
+- **URL-as-command hint:** a bare URL passed as the command prints a friendly suggestion (`inspectra scan <target> --yes`); missing subcommand prints a hint too.
+- **Terminal findings table:** one summary panel per scan, with Sev | Rule | Title | Where sorted by severity; respects `--findings-limit` and shows `... and N more - see the report`. `--quiet` prints counts + report path only; `--no-findings` suppresses the table.
+- **Report history:** default runs write to `<output-dir>/runs/<YYYYMMDD-HHMMSS>_<safe-target>/report.{json,html,md,sarif}` + `inspectra.log`, mirror to `<output-dir>/latest/`, append to `<output-dir>/history.jsonl`. Previous runs are never overwritten.
+- **`-o/--output` single-file mode:** writes only the exact file; creates no `runs/`/`latest/`/`history.jsonl`; prints no history Next lines.
+- **"Next:" lines:** default runs print run dir, HTML path (when present), JSON/SARIF rerun commands, and history/latest locations.
+
+### Fixed
+
+- **`-o`/`--output` bug:** the summary no longer prints history/latest Next lines when writing to a single output file (`print_next=False`).
+- **README:** updated run output example, history layout, which-flag-when, and added "Use as GitHub Action / Publish to Marketplace" section.
+
 ## [2.3.6] - 2026-11-21
 
 ### Added

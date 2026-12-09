@@ -13,7 +13,7 @@ from inspectra.models import Finding, ScanResult, Severity
 from inspectra.utils import IST_LABEL, format_ist
 
 
-def render(result: ScanResult) -> dict[str, object]:
+def render(result: ScanResult, run_path: str | None = None) -> dict[str, object]:
     """Serialize a :class:`ScanResult` into a JSON-serializable dictionary."""
     data: dict[str, object] = {
         "tool": result.metadata.tool,
@@ -31,6 +31,8 @@ def render(result: ScanResult) -> dict[str, object]:
         "summary": _summary(result),
         "findings": [_finding(finding) for finding in result.findings],
     }
+    if run_path is not None:
+        data["run_path"] = run_path
 
     if getattr(result, "_baseline_summary", None):
         data["baseline"] = result._baseline_summary
@@ -72,6 +74,8 @@ def _finding(finding: Finding) -> dict[str, object]:
     }
 
 
-def write(result: ScanResult, path: Path) -> None:
+def write(result: ScanResult, path: Path, run_path: str | None = None) -> None:
     """Write the JSON report to ``path``."""
-    path.write_text(json.dumps(render(result), indent=2) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(render(result, run_path=run_path), indent=2) + "\n", encoding="utf-8"
+    )
