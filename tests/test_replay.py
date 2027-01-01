@@ -351,13 +351,21 @@ def test_replay_missing_response_exits_2(tmp_path, fixture_server, target) -> No
     for f in record_dir.iterdir():
         shutil.copy(f, replay_dir / f.name)
 
-    # Delete one fixture file but leave index.json referencing it
+    # Delete the required root-page fixture but leave index.json referencing it.
+    # Optional security.txt misses degrade gracefully by design, so delete a
+    # fixture that the primary HTTP check must have.
     index_path = replay_dir / "index.json"
     index = json.loads(index_path.read_text(encoding="utf-8"))
-    if index:
-        first_key = next(iter(index))
-        missing_file = replay_dir / index[first_key]["file"]
-        missing_file.unlink()
+    root_suffix = f":{target.port}"
+    root_keys = [
+        key
+        for key, entry in index.items()
+        if entry.get("method") == "GET"
+        and str(entry.get("url", "")).rstrip("/").endswith(root_suffix)
+    ]
+    assert root_keys, "no root-page fixture recorded"
+    missing_file = replay_dir / index[root_keys[0]]["file"]
+    missing_file.unlink()
 
     code = main(
         [
