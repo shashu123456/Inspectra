@@ -31,6 +31,7 @@ def _load_checks() -> dict[str, Check]:
     """
     from inspectra.checks import (
         cookies,
+        csp,
         directories,
         dns,
         fingerprint,
@@ -48,6 +49,7 @@ def _load_checks() -> dict[str, Check]:
         "tls": tls.run,
         "headers": headers.run,
         "cookies": cookies.run,
+        "csp": csp.run,
         "fingerprint": fingerprint.run,
         "robots": robots.run,
         "directories": directories.run,
@@ -64,6 +66,7 @@ CHECK_DESCRIPTIONS: dict[str, str] = {
     "tls": "TLS certificate and protocol checks",
     "headers": "Security header assessment",
     "cookies": "Cookie security attributes (Secure, HttpOnly, SameSite, SameSite=None)",
+    "csp": "Content-Security-Policy weakness analysis (unsafe-inline, unsafe-eval, wildcards)",
     "fingerprint": "Technology fingerprinting",
     "robots": "robots.txt inspection",
     "directories": "Exposed common paths (opt-in)",
@@ -76,6 +79,7 @@ DEFAULT_CHECK_ORDER = [
     "tls",
     "headers",
     "cookies",
+    "csp",
     "fingerprint",
     "robots",
 ]

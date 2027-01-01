@@ -78,6 +78,7 @@ Every finding carries a rule ID, severity, confidence, evidence, why it matters,
 | HTTP | `HTP-` | Server disclosure, error states, redirects |
 | Headers | `HDR-` | Missing or weak security headers |
 | Cookies | `CKI-` | Missing `Secure`/`HttpOnly`/`SameSite`, `SameSite=None` (passive, zero extra requests) |
+| CSP | `CSP-` | Deep `Content-Security-Policy` analysis: `unsafe-inline`, `unsafe-eval`, wildcards, missing `default-src`/`frame-ancestors` (passive) |
 | Robots | `ROB-` | Disallowed paths in `robots.txt` |
 | Directories | `DIR-` | Exposed common paths (opt-in) |
 | Ports | `PRT-` | Open ports from Nmap (optional) |

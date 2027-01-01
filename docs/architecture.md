@@ -23,6 +23,7 @@ Target → Authorize → Resolve & pin → Checks → Findings → Risk → Repo
 - `http.py` — cached primary response, status, redirects, server disclosure
 - `headers.py` — security header presence
 - `cookies.py` — passive cookie attribute audit (`CKI-001`..`CKI-004`); reads the cached `Set-Cookie` headers, makes no request and never records cookie values
+- `csp.py` — Content-Security-Policy weakness analysis (`CSP-001`..`CSP-005`) from the cached header
 - `robots.py` — disallowed paths in `robots.txt`
 - `directories.py` — optional common-path probes
 - `ports.py` — optional Nmap-based open ports

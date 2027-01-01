@@ -4,6 +4,14 @@ All notable changes to Inspectra are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [2.5.0] - 2027-01-01
+
+### Added
+
+- **CSP deep analysis** (`checks/csp.py`, always on, no new request): parses the cached `Content-Security-Policy` header(s) and reports concrete weaknesses with rule IDs and explainable evidence: `CSP-001` `'unsafe-inline'`, `CSP-002` `'unsafe-eval'`, `CSP-003` `*` wildcard in the script source, `CSP-004` missing `default-src`, `CSP-005` missing `frame-ancestors` without `X-Frame-Options`. A clean policy such as `default-src 'self'; frame-ancestors 'none'` produces no findings; a missing header is still handled by `HDR-002`.
+- **CSP tests** (`tests/test_csp.py`, 8 tests): weak policy, clean policy, XFO fallback, missing header, missing context, parser, registration order and evidence shape.
+- **Docs:** CSP rules added to `docs/rules.md`, README check table and architecture check list.
+
 ## [2.4.0] - 2027-01-01
 
 ### Added

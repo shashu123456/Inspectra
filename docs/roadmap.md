@@ -15,6 +15,7 @@
 | 2.2.0 | ✅ Released | Terminal findings table, `--quiet`/`--no-findings`/`--findings-limit` |
 | 2.3.x | ✅ Released | Accuracy honesty, SARIF/SARIF CI flow, CLI help, run history, packaging fixes |
 | 2.4.0 | ✅ Released | Passive cookie security audit (`CKI-001`..`CKI-004`), JSON schema 1.1, HTML/SARIF/Markdown report upgrades |
+| 2.5.0 | ✅ Released | CSP deep analysis (`CSP-001`..`CSP-005`) from the cached header |
 
 ## Version 3 — Next (candidates, prioritized)
 
@@ -23,9 +24,10 @@
    Trigger: when scan duration becomes a complaint.
 2. **Plugin system** — third-party checks via package entry points
    (`inspectra.checks`), with an API-stability policy and documentation.
-3. **More checks** — CORS misconfiguration, deeper CSP analysis, HSTS
-   preload eligibility. (Cookie attribute audit shipped in 2.4.0:
-   `CKI-001`..`CKI-004`.)
+3. **More checks** — CORS misconfiguration, HSTS preload eligibility,
+   `security.txt`. (Cookie attribute audit shipped in 2.4.0:
+   `CKI-001`..`CKI-004`; CSP analysis shipped in 2.5.0:
+   `CSP-001`..`CSP-005`.)
 4. **Passive subdomain enumeration** — certificate-transparency lookups
    (crt.sh); no brute force, no DNS enumeration.
 5. **Web dashboard** — read-only viewer for report JSON files and a

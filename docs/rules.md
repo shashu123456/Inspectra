@@ -34,6 +34,36 @@ Cookie sets `SameSite=None`, which allows the cookie on cross-site requests.
 The finding notes whether `Secure` is present; a missing `Secure` also emits
 `CKI-001`.
 
+## CSP (`csp`, passive, v2.5.0)
+
+| Rule | Severity | What it means | Fix |
+|------|----------|---------------|-----|
+| `CSP-001` | medium | `script-src` (or `default-src`) allows `'unsafe-inline'`. | Use nonces or hashes instead. |
+| `CSP-002` | medium | Script source allows `'unsafe-eval'`. | Remove dynamic evaluation; drop `'unsafe-eval'`. |
+| `CSP-003` | medium | Script source allows the `*` wildcard. | Allow only trusted origins. |
+| `CSP-004` | medium | Policy has no `default-src` fallback. | Add `default-src 'self'`. |
+| `CSP-005` | low | No `frame-ancestors` and no `X-Frame-Options`. | Add `frame-ancestors 'none'`. |
+
+### CSP-001
+
+`unsafe-inline` in the effective script source removes most XSS protection.
+
+### CSP-002
+
+`unsafe-eval` lets strings become code (eval, new Function, string timers).
+
+### CSP-003
+
+A wildcard script source allows scripts from any host, including attacker hosts.
+
+### CSP-004
+
+Without `default-src`, undeclared fetch directives have no restriction.
+
+### CSP-005
+
+Clickjacking protection needs `frame-ancestors` or `X-Frame-Options`.
+
 ## Security headers (`security_headers`, passive)
 
 | Rule | Severity | Header | Fix |
