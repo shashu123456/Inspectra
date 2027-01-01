@@ -10,6 +10,9 @@ Rules (stable IDs):
 * ``CKI-002`` — cookie lacks ``HttpOnly`` (medium)
 * ``CKI-003`` — cookie lacks ``SameSite`` (low)
 * ``CKI-004`` — cookie uses ``SameSite=None`` (medium)
+* ``CKI-005`` — ``__Secure-`` prefix without ``Secure`` (low)
+* ``CKI-006`` — ``__Host-`` prefix violates Secure, Path=/ or Domain rules
+  (low)
 
 Cookie values are never placed in findings: only the cookie name, the
 attribute state and the request path are reported.
@@ -173,4 +176,57 @@ def _audit(cookie: ParsedCookie) -> list[Finding]:
                 location=LOCATION,
             )
         )
+    if name.startswith("__Secure-") and not has_secure:
+        findings.append(
+            Finding(
+                rule_id="CKI-005",
+                title=f"Cookie uses __Secure- prefix without Secure: {name}",
+                category="cookies",
+                severity=Severity.LOW,
+                confidence=Confidence.HIGH,
+                description=(
+                    f"The cookie '{name}' set by / uses the __Secure- prefix but "
+                    "lacks the Secure attribute."
+                ),
+                why_it_matters=(
+                    "Browsers reject __Secure- cookies that lack Secure, and the prefix "
+                    "exists to guarantee HTTPS-only delivery."
+                ),
+                recommendation=("Add the Secure attribute or remove the __Secure- prefix."),
+                evidence=[f"Set-Cookie on / for cookie '{name}': __Secure- prefix without Secure"],
+                location=LOCATION,
+            )
+        )
+    if name.startswith("__Host-"):
+        problems: list[str] = []
+        if not has_secure:
+            problems.append("Secure missing")
+        if attrs.get("path") != "/":
+            problems.append("Path=/ missing")
+        if "domain" in attrs:
+            problems.append("Domain attribute present")
+        if problems:
+            findings.append(
+                Finding(
+                    rule_id="CKI-006",
+                    title=f"Cookie violates __Host- prefix rules: {name}",
+                    category="cookies",
+                    severity=Severity.LOW,
+                    confidence=Confidence.HIGH,
+                    description=(
+                        f"The cookie '{name}' set by / uses the __Host- prefix but "
+                        f"does not meet its rules: {', '.join(problems)}."
+                    ),
+                    why_it_matters=(
+                        "Browsers reject __Host- cookies that are not Secure, do not use "
+                        "Path=/ or set a Domain; the prefix guarantees host-only scope."
+                    ),
+                    recommendation=(
+                        "Set Secure and Path=/ and remove the Domain attribute, or "
+                        "remove the __Host- prefix."
+                    ),
+                    evidence=[f"Set-Cookie on / for cookie '{name}': {', '.join(problems)}"],
+                    location=LOCATION,
+                )
+            )
     return findings

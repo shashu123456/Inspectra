@@ -11,6 +11,8 @@ SARIF `helpUri` links (`https://github.com/shashu123456/Inspectra/blob/main/docs
 | `CKI-002` | medium | Cookie is missing the `HttpOnly` attribute. | Add `HttpOnly` so scripts cannot read the cookie. |
 | `CKI-003` | low | Cookie is missing the `SameSite` attribute. | Set `SameSite=Lax` or `Strict`. |
 | `CKI-004` | medium | Cookie uses `SameSite=None` (cross-site sending enabled). | Prefer `Lax`/`Strict`; if `None` is required, add `Secure`. |
+| `CKI-005` | low | `__Secure-` cookie lacks `Secure`. | Add `Secure` or remove the prefix. |
+| `CKI-006` | low | `__Host-` cookie lacks `Secure` or `Path=/`, or sets `Domain`. | Meet the prefix rules or remove the prefix. |
 
 ### CKI-001
 
@@ -102,6 +104,16 @@ turn that intent into data exposure.
 
 A wildcard lets any website read the response (without credentials). This is
 fine for intentionally public data but removes origin control elsewhere.
+
+### CKI-005
+
+Browsers reject `__Secure-` cookies without `Secure`; the prefix promises
+HTTPS-only delivery.
+
+### CKI-006
+
+`__Host-` cookies must be `Secure`, use `Path=/` and set no `Domain`. The
+evidence names the failed rule and never includes the cookie value.
 
 ## Security headers (`security_headers`, passive)
 

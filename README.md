@@ -94,6 +94,8 @@ Every finding carries a rule ID, severity, confidence, evidence, why it matters,
 | `CKI-002` | medium | Cookie missing `HttpOnly` | Add `HttpOnly` so scripts cannot read the cookie. |
 | `CKI-003` | low | Cookie missing `SameSite` | Set `SameSite=Lax` or `Strict`. |
 | `CKI-004` | medium | Cookie uses `SameSite=None` | Prefer `Lax`/`Strict`; if `None` is required, add `Secure`. |
+| `CKI-005` | low | `__Secure-` cookie without `Secure` | Add `Secure` or remove the prefix. |
+| `CKI-006` | low | `__Host-` cookie violates `Secure`/`Path=/`/no-`Domain` rules | Meet the prefix rules or remove the prefix. |
 
 Full rule reference (all checks): [docs/rules.md](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md).
 

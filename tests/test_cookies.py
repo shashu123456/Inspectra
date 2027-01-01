@@ -115,6 +115,41 @@ def test_parse_set_cookie_quotes_and_case() -> None:
     assert "httponly" in parsed.attributes
 
 
+def _prefix_findings(header: str) -> list:
+    parsed = cookies.parse_set_cookie(header)
+    assert parsed is not None
+    return cookies._audit(parsed)
+
+
+def test_secure_prefix_without_secure_reports_cki_005() -> None:
+    findings = _prefix_findings("__Secure-id=abc; HttpOnly; SameSite=Lax")
+    rule_ids = {finding.rule_id for finding in findings}
+    assert "CKI-005" in rule_ids
+    assert "CKI-002" not in rule_ids
+    assert "CKI-003" not in rule_ids
+
+
+def test_secure_prefix_with_secure_is_clean() -> None:
+    findings = _prefix_findings("__Secure-id=abc; Secure; HttpOnly; SameSite=Lax")
+    assert findings == []
+
+
+def test_host_prefix_valid_cookie_is_clean() -> None:
+    findings = _prefix_findings("__Host-id=abc; Secure; HttpOnly; SameSite=Strict; Path=/")
+    assert findings == []
+
+
+def test_host_prefix_violations_report_cki_006_only() -> None:
+    findings = _prefix_findings(
+        "__Host-id=abc; Secure; HttpOnly; SameSite=Lax; Path=/app; Domain=example.com"
+    )
+    assert [finding.rule_id for finding in findings] == ["CKI-006"]
+    evidence = findings[0].evidence[0]
+    assert "Path=/ missing" in evidence
+    assert "Domain attribute present" in evidence
+    assert "abc" not in evidence
+
+
 def test_cli_scan_reports_cookie_findings_without_values(
     fixture_server, target, tmp_path, monkeypatch, capsys
 ):

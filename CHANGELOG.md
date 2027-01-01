@@ -4,6 +4,14 @@ All notable changes to Inspectra are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [2.8.0] - 2027-01-01
+
+### Added
+
+- **Cookie prefix rules:** `CKI-005` (low) flags a `__Secure-` cookie without the `Secure` attribute; `CKI-006` (low) flags a `__Host-` cookie that is missing `Secure`, missing `Path=/` or sets a `Domain` attribute. Evidence names the failed rule and still never includes the cookie value.
+- **Tests** (`tests/test_cookies.py`, +4 tests): `__Secure-` without `Secure`, valid `__Secure-`, valid `__Host-`, invalid `__Host-`.
+- **Docs:** prefix rules added to `docs/rules.md` and the README cookie table.
+
 ## [2.7.0] - 2027-01-01
 
 ### Added
