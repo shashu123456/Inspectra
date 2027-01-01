@@ -4,6 +4,14 @@ All notable changes to Inspectra are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [2.7.0] - 2027-01-01
+
+### Added
+
+- **CORS check** (`checks/cors.py`, always on, no new request): reads the cached response headers only and reports `COR-001` (medium) for `Access-Control-Allow-Origin: *` with `Access-Control-Allow-Credentials: true`, and `COR-002` (low) for a wildcard origin on the response. No `Origin` probe is sent, so reflected-origin behaviour stays out of scope (documented in `docs/safety.md`).
+- **CORS tests** (`tests/test_cors.py`, 6 tests): wildcard with credentials, wildcard alone, explicit origin, missing headers, missing context and registration order.
+- **Docs:** CORS rules added to `docs/rules.md`, README check table and architecture check list.
+
 ## [2.6.0] - 2027-01-01
 
 ### Added

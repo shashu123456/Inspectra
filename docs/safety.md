@@ -63,3 +63,9 @@ Found an issue in Inspectra itself? See
 Inspectra is provided under the MIT License, without warranty of any kind.
 The authors and contributors are not liable for misuse. You are solely
 responsible for ensuring your use is legal and authorized.
+
+## Passive CORS review
+
+CORS headers are read from the cached primary response. Inspectra does not send
+an `Origin` probe, so reflected-origin behaviour is not tested; that would need
+a request with custom headers and is out of scope for the passive promise.

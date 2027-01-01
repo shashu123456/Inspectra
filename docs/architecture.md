@@ -25,6 +25,7 @@ Target → Authorize → Resolve & pin → Checks → Findings → Risk → Repo
 - `cookies.py` — passive cookie attribute audit (`CKI-001`..`CKI-004`); reads the cached `Set-Cookie` headers, makes no request and never records cookie values
 - `csp.py` — Content-Security-Policy weakness analysis (`CSP-001`..`CSP-005`) from the cached header
 - `hsts.py` — HSTS preload eligibility (`HST-001`..`HST-003`) from the cached header
+- `cors.py` — CORS header review (`COR-001`..`COR-002`) from the cached headers
 - `robots.py` — disallowed paths in `robots.txt`
 - `directories.py` — optional common-path probes
 - `ports.py` — optional Nmap-based open ports

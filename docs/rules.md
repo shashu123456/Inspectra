@@ -85,6 +85,24 @@ Subdomains remain unprotected by HSTS and the policy is not preload-eligible.
 Preload removes the trust-on-first-use gap. It is an opt-in commitment, so it
 is reported as info.
 
+## CORS (`cors`, passive, v2.7.0)
+
+| Rule | Severity | What it means | Fix |
+|------|----------|---------------|-----|
+| `COR-001` | medium | `Access-Control-Allow-Origin: *` with `Access-Control-Allow-Credentials: true`. | Allow only explicit trusted origins; never reflect arbitrary origins. |
+| `COR-002` | low | `Access-Control-Allow-Origin: *` on the response. | Restrict to trusted origins or confirm the endpoint is public. |
+
+### COR-001
+
+Browsers reject a wildcard origin with credentials, so the combination points
+to an intent to allow cross-origin credentialed reads. A reflected origin could
+turn that intent into data exposure.
+
+### COR-002
+
+A wildcard lets any website read the response (without credentials). This is
+fine for intentionally public data but removes origin control elsewhere.
+
 ## Security headers (`security_headers`, passive)
 
 | Rule | Severity | Header | Fix |

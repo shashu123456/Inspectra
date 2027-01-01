@@ -31,6 +31,7 @@ def _load_checks() -> dict[str, Check]:
     """
     from inspectra.checks import (
         cookies,
+        cors,
         csp,
         directories,
         dns,
@@ -52,6 +53,7 @@ def _load_checks() -> dict[str, Check]:
         "cookies": cookies.run,
         "csp": csp.run,
         "hsts": hsts.run,
+        "cors": cors.run,
         "fingerprint": fingerprint.run,
         "robots": robots.run,
         "directories": directories.run,
@@ -70,6 +72,7 @@ CHECK_DESCRIPTIONS: dict[str, str] = {
     "cookies": "Cookie security attributes (Secure, HttpOnly, SameSite, SameSite=None)",
     "csp": "Content-Security-Policy weakness analysis (unsafe-inline, unsafe-eval, wildcards)",
     "hsts": "HSTS preload eligibility (max-age, includeSubDomains, preload)",
+    "cors": "CORS misconfiguration (wildcard origins, wildcard with credentials)",
     "fingerprint": "Technology fingerprinting",
     "robots": "robots.txt inspection",
     "directories": "Exposed common paths (opt-in)",
@@ -84,6 +87,7 @@ DEFAULT_CHECK_ORDER = [
     "cookies",
     "csp",
     "hsts",
+    "cors",
     "fingerprint",
     "robots",
 ]
