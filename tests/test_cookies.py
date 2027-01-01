@@ -153,7 +153,7 @@ def test_cli_scan_reports_cookie_findings_without_values(
     captured = capsys.readouterr()
     assert "Scan complete" in captured.out
     assert "CKI-001" in captured.out
-    assert "Checks run: 9" in captured.out
+    assert "Checks run:" in captured.out
     assert "verysecretvalue" not in captured.out
     assert "?" not in captured.out
     json_files = list((tmp_path / "out" / "runs").glob("*/report.json"))

@@ -212,7 +212,7 @@ def _run_concurrently(
                 continue
             if name == "http":
                 deps_ready = "dns" in completed or "dns" not in check_map
-            elif name in {"headers", "cookies", "csp", "fingerprint", "robots"}:
+            elif name in {"headers", "cookies", "csp", "hsts", "fingerprint", "robots"}:
                 deps_ready = "http" in completed or "http" not in check_map
             elif name == "dns":
                 deps_ready = True

@@ -4,6 +4,14 @@ All notable changes to Inspectra are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [2.6.0] - 2027-01-01
+
+### Added
+
+- **HSTS preload eligibility** (`checks/hsts.py`, always on, no new request): audits the cached `Strict-Transport-Security` header for preload requirements. `HST-001` (low) flags `max-age` below 31536000 seconds, `HST-002` (info) flags a missing `includeSubDomains`, and `HST-003` (info) flags a missing `preload` directive. A preload-ready policy produces no findings; a missing HSTS header stays with `HDR-001`.
+- **HSTS tests** (`tests/test_hsts.py`, 7 tests): preload-ready policy, short `max-age`, missing directives, missing header, missing context, parser and registration order.
+- **Docs:** HSTS rules added to `docs/rules.md`, README check table and architecture check list.
+
 ## [2.5.0] - 2027-01-01
 
 ### Added

@@ -16,6 +16,7 @@
 | 2.3.x | ✅ Released | Accuracy honesty, SARIF/SARIF CI flow, CLI help, run history, packaging fixes |
 | 2.4.0 | ✅ Released | Passive cookie security audit (`CKI-001`..`CKI-004`), JSON schema 1.1, HTML/SARIF/Markdown report upgrades |
 | 2.5.0 | ✅ Released | CSP deep analysis (`CSP-001`..`CSP-005`) from the cached header |
+| 2.6.0 | ✅ Released | HSTS preload eligibility (`HST-001`..`HST-003`) |
 
 ## Version 3 — Next (candidates, prioritized)
 

@@ -64,6 +64,27 @@ Without `default-src`, undeclared fetch directives have no restriction.
 
 Clickjacking protection needs `frame-ancestors` or `X-Frame-Options`.
 
+## HSTS preload (`hsts`, passive, v2.6.0)
+
+| Rule | Severity | What it means | Fix |
+|------|----------|---------------|-----|
+| `HST-001` | low | `max-age` is below 31536000 seconds (one year). | Use `max-age=63072000`. |
+| `HST-002` | info | `includeSubDomains` is missing. | Add it once every subdomain supports HTTPS. |
+| `HST-003` | info | `preload` directive is missing. | Opt in only after HTTPS works on all subdomains. |
+
+### HST-001
+
+Short HSTS lifetimes weaken the protection and block preload eligibility.
+
+### HST-002
+
+Subdomains remain unprotected by HSTS and the policy is not preload-eligible.
+
+### HST-003
+
+Preload removes the trust-on-first-use gap. It is an opt-in commitment, so it
+is reported as info.
+
 ## Security headers (`security_headers`, passive)
 
 | Rule | Severity | Header | Fix |
