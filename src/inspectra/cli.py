@@ -70,10 +70,18 @@ CONSENT_BANNER = (
 console = Console()
 
 SEVERITY_STYLE = {
-    "HIGH": "bold red",
-    "MEDIUM": "yellow",
-    "LOW": "cyan",
-    "INFO": "dim",
+    "HIGH": "bold #DC2626",
+    "MEDIUM": "bold #D97706",
+    "LOW": "#2563EB",
+    "INFO": "#64748B",
+}
+
+GRADE_STYLE = {
+    "A": "bold #16A34A",
+    "B": "bold #65A30D",
+    "C": "bold #D97706",
+    "D": "bold #EA580C",
+    "F": "bold #DC2626",
 }
 
 SEVERITY_ORDER = {
@@ -360,7 +368,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Error: Invalid target: {exc}", file=sys.stderr)
         return 2
     if target.is_private:
-        console.print("[dim]Note: target is a private/local address - home-lab testing.[/]")
+        console.print("[dim]Note: private/local address - home-lab testing.[/]")
 
     from inspectra.safety import SSRFError, validate_target
 
@@ -404,15 +412,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         allow_insecure=args.allow_insecure,
     )
 
-    from inspectra.checks import ordered_checks
+    from inspectra.checks import CHECK_DESCRIPTIONS, ordered_checks
 
     if args.list_checks:
         table = Table(title="Available checks")
         table.add_column("ID", style="bold", no_wrap=True)
-        table.add_column("Title", no_wrap=True)
+        table.add_column("Description")
         table.add_column("Source", no_wrap=True)
         for name, _ in ordered_checks(args.directories):
-            table.add_row(name, name, "builtin")
+            table.add_row(name, CHECK_DESCRIPTIONS.get(name, name), "builtin")
         if args.rules_dir:
             from inspectra.checks.loader import load_rules_dir
 
@@ -436,12 +444,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         output_dir.mkdir(parents=True, exist_ok=True)
         _setup_logging(args.verbose, output_dir / "inspectra.log")
 
+    mode_label = "private lab" if target.is_private else "public"
+    started_label = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     console.print()
     console.print(
         Panel(
-            f"[bold blue]INSPECTRA[/bold blue]  [bold cyan]LIVE SCAN[/bold cyan]\n"
-            f"[bold]{target.hostname}[/bold]  │  [bold]{target.scheme.upper()}://{target.hostname}[/bold]\n"
-            f"Started: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} IST",
+            f"[bold blue]INSPECTRA[/bold blue]  [bold cyan]v{__version__}[/bold cyan]\n"
+            f"[bold]{target.hostname}[/bold]  |  "
+            f"[bold]{target.scheme.upper()}://{target.hostname}[/bold]\n"
+            f"Started: {started_label} IST  |  Mode: {mode_label}",
             border_style="blue",
             padding=(1, 2),
         )
@@ -616,8 +627,10 @@ def _write_reports(
         sarif_report.write(result, output_dir / "report.sarif")
 
 
-def _where_text(evidence: list[str], width: int = 40) -> str:
-    """Return the first evidence line truncated to width without splitting words or ellipsis."""
+def _where_text(evidence: list[str], width: int = 40, location: str | None = None) -> str:
+    """Return the location or first evidence line, bounded to width."""
+    if location:
+        return location[:width]
     text = evidence[0] if evidence else "-"
     if len(text) <= width:
         return text
@@ -651,19 +664,24 @@ def _print_summary(
     findings table, no Next: lines). Unless --no-findings, prints a compact
     findings list sorted by severity, respecting --findings-limit.
     """
-    grid = Table.grid(padding=(0, 2))
-    grid.add_column(style="bold")
-    grid.add_column()
-    grid.add_row("Target", f"{result.target.hostname} - {result.target.base_url}")
-    grid.add_row("Posture", f"{result.posture_score:.1f} / 100 - {result.grade}")
+    # Build summary using plain text (no Rich box drawing to avoid
+    # Windows cp1252 encoding issues).
+    score = result.posture_score if result.posture_score is not None else 0.0
+    grade = result.grade or "F"
+    grade_style = GRADE_STYLE.get(grade, "bold white")
+    lines: list[str] = [
+        f"Scan complete - {result.target.hostname}",
+        f"Target: {result.target.hostname} - {result.target.base_url}",
+        f"Posture: {score:.1f} / 100 - [{grade_style}]{grade}[/]",
+    ]
     for severity in (Severity.HIGH, Severity.MEDIUM, Severity.LOW, Severity.INFO):
-        grid.add_row(f"{severity.value.upper()} findings", str(result.count_by_severity(severity)))
-    grid.add_row("Elapsed", f"{result.metadata.duration_seconds:.1f}s")
-    grid.add_row("Checks run", str(result.checks_run))
-    grid.add_row("Skipped", ", ".join(result.checks_skipped) or "none")
-    console.print(
-        Panel(grid, title=f"Scan complete - {result.target.hostname}", border_style="blue")
-    )
+        count = result.count_by_severity(severity)
+        style = SEVERITY_STYLE.get(severity.value.upper(), "white")
+        lines.append(f"{severity.value.upper()} findings: [{style}]{count}[/]")
+    lines.append(f"Elapsed: {result.metadata.duration_seconds:.1f}s")
+    lines.append(f"Checks run: {result.checks_run}")
+    lines.append(f"Skipped: {', '.join(result.checks_skipped) or 'none'}")
+    console.print("\n".join(lines))
 
     if args.quiet:
         console.print(f"Report path: [cyan]{run_dir.resolve()}[/]")
@@ -673,6 +691,7 @@ def _print_summary(
         console.print(
             "[dim]Findings table suppressed by --no-findings. See the report file for details.[/]"
         )
+        ordered: list = []
     else:
         ordered = sorted(
             result.findings,
@@ -682,18 +701,36 @@ def _print_summary(
             console.print("[dim]No findings were recorded.[/]")
         else:
             console.print()
-            console.print("[bold]Sev   Rule     Title                                     Where[/]")
-            console.print("[bold]-" * 78 + "[/]")
+            # Build findings table as plain text to avoid Rich box drawing
+            col_sev = 6
+            col_rule = 8
+            col_title = 42
+            col_where = 34
+            header = f"{'Sev':<{col_sev}}  {'Rule':<{col_rule}}  {'Title':<{col_title}}  Where"
+            console.print(f"[bold]{header}[/]", soft_wrap=True)
+            console.print(f"[bold]{'-' * len(header)}[/]", soft_wrap=True)
             limit = max(0, args.findings_limit)
             for finding in ordered[:limit]:
                 style = SEVERITY_STYLE.get(finding.severity.value.upper(), "white")
-                sev_text = f"[{style}]{finding.severity.value.upper():<5}[/]"
-                console.print(
-                    f"{sev_text} {finding.rule_id:<8} "
-                    f"{_title_text(finding.title, 44)} {_where_text(finding.evidence, 36)}"
+                sev_text = f"[{style}]{finding.severity.value.upper():<{col_sev}}[/]"
+                title_text = _title_text(finding.title, col_title - 2)
+                where_text = _where_text(finding.evidence, col_where - 2, finding.location)
+                row = (
+                    f"{sev_text}  {finding.rule_id:<{col_rule}}  "
+                    f"{title_text:<{col_title}}  {where_text}"
                 )
+                console.print(row, soft_wrap=True)
             if len(ordered) > limit:
                 console.print(f"... and {len(ordered) - limit} more - see the report")
+
+    # Top fixes
+    top_fixes = [f for f in ordered if f.severity in (Severity.HIGH, Severity.MEDIUM)][:3]
+    if top_fixes:
+        console.print()
+        console.print("[bold]Top fixes:[/]")
+        for i, finding in enumerate(top_fixes, 1):
+            console.print(f"  {i}. {finding.title}  ({finding.rule_id})")
+            console.print(f"     {finding.recommendation}")
 
     # Next: lines
     if print_next:
@@ -747,9 +784,10 @@ def _mirror_latest(run_dir: Path, latest_dir: Path, report_format: str) -> None:
     import shutil
 
     # JSON is always written; mirror all report formats that exist.
-    for fmt in ("json", "html", "markdown", "sarif"):
-        src = run_dir / f"report.{fmt}"
-        dst = latest_dir / f"report.{fmt}"
+    extensions = {"json": "json", "html": "html", "markdown": "md", "sarif": "sarif"}
+    for extension in extensions.values():
+        src = run_dir / f"report.{extension}"
+        dst = latest_dir / f"report.{extension}"
         if src.exists():
             shutil.copy2(src, dst)
 

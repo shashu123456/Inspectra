@@ -4,6 +4,30 @@ All notable changes to Inspectra are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [2.4.0] - 2027-01-01
+
+### Added
+
+- **Passive cookie security audit** (`checks/cookies.py`, always on, zero extra requests): reads the cached `Set-Cookie` headers from the primary HTTP response and emits explainable findings with rule IDs, severity, confidence and evidence. Cookie values are never placed in titles, descriptions, evidence or reports; only the cookie name and missing attributes are shown.
+  - `CKI-001` (medium): cookie missing `Secure`.
+  - `CKI-002` (medium): cookie missing `HttpOnly`.
+  - `CKI-003` (low): cookie missing `SameSite`.
+  - `CKI-004` (medium): cookie uses `SameSite=None` (notes whether `Secure` is present; a missing `Secure` also emits `CKI-001`).
+- **Cookie check tests** (`tests/test_cookies.py`, 10 tests): missing attributes, fully secure cookie, `SameSite=None`, multiple cookies, no cookie-value leakage, missing HTTP context, malformed headers, deterministic order, check registration order and end-to-end CLI output.
+- **Report upgrades:**
+  - JSON now includes `schema_version` (`1.1`), `checks_run`, `checks_skipped`, `summary_by_category` and per-finding `location` (for example `/` for cookie findings). Existing keys are unchanged.
+  - All outputs use one deterministic order: severity rank (high → info), category, rule ID, title, evidence.
+  - Markdown: mode and scope lines, checks-run line, category table, optional location and escaped evidence.
+  - HTML: redesigned self-contained report (inline CSS only, no scripts or external assets), light and dark themes, responsive layout, print styles, KPI grid, top fixes, finding cards with real location instead of title parsing and collapsible evidence.
+  - SARIF: fixed `ruleIndex` for repeated rule IDs; rule metadata now includes `helpUri` (see `docs/rules.md`), `defaultConfiguration.level`, tags and `security-severity`; results include `partialFingerprints` and physical locations with artifact URIs.
+- **CLI:** terminal output shows `Scan complete`, summary counts, `Top fixes`, and `Where` uses the finding location (`/` for cookie findings); `--list-checks` shows a description for every check, including `cookies`.
+- **Docs:** new `docs/rules.md` rule reference (usable as SARIF `helpUri` anchors); README cookie rules table and refreshed example output; regenerated sample reports in `examples/sample-report/` (JSON, Markdown, HTML, SARIF) from a local fixture with a cookie finding.
+
+### Fixed
+
+- `latest/` mirror now copies `report.md` correctly (it previously looked for `report.markdown`).
+- HTML finding cards no longer derive the affected asset by splitting the finding title, so cookie names are no longer shown as the asset.
+
 ## [2.3.7] - 2026-12-09
 
 ### Added

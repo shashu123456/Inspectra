@@ -17,7 +17,14 @@ from inspectra.analysis import risk
 from inspectra.baseline import fingerprint_for
 from inspectra.checks import CheckError, FatalCheckError, ordered_checks
 from inspectra.checks.context import ScanContext
-from inspectra.models import Finding, ScanMetadata, ScanOptions, ScanResult, Target
+from inspectra.models import (
+    Finding,
+    ScanMetadata,
+    ScanOptions,
+    ScanResult,
+    Target,
+    finding_sort_key,
+)
 from inspectra.redact import redact_evidence
 from inspectra.replay import FixtureStore, Recorder, Replayer, ReplayMissError
 from inspectra.utils import truncate
@@ -145,15 +152,8 @@ def run_scan(
             _client_context.close()
 
     # Sort findings deterministically so concurrency doesn't affect output order.
-    result.findings.sort(
-        key=lambda f: (
-            f.rule_id,
-            f.title,
-            f.category,
-            f.severity.value,
-            f.evidence[0] if f.evidence else "",
-        )
-    )
+    # Canonical order: severity rank, category, rule ID, title, evidence.
+    result.findings.sort(key=finding_sort_key)
 
     result.checks_run = len(checks)
     result.checks_skipped = [item["check"] for item in result.skipped]
@@ -187,8 +187,8 @@ def _run_concurrently(
 
     - ``dns`` runs first (resolves/populates target state).
     - ``http`` runs in the next phase and populates cached responses.
-    - ``headers``, ``fingerprint``, ``robots`` depend on HTTP responses and run
-      only after ``http`` completes.
+    - ``headers``, ``cookies``, ``fingerprint`` and ``robots`` depend on HTTP
+      responses and run only after ``http`` completes.
     - Other checks run in the earliest phase where their dependencies are met.
     Findings are merged in canonical check order for deterministic output.
     """
@@ -212,7 +212,7 @@ def _run_concurrently(
                 continue
             if name == "http":
                 deps_ready = "dns" in completed or "dns" not in check_map
-            elif name in {"headers", "fingerprint", "robots"}:
+            elif name in {"headers", "cookies", "fingerprint", "robots"}:
                 deps_ready = "http" in completed or "http" not in check_map
             elif name == "dns":
                 deps_ready = True

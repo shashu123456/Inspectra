@@ -30,7 +30,7 @@
   <div class="grid">
     <article><strong>49/49</strong><span>in-scope recall across 8 measured lab targets</span></article>
     <article><strong>100%</strong><span>precision · 0 unexplained false positives</span></article>
-    <article><strong>220</strong><span>tests passing · 89% coverage</span></article>
+    <article><strong>241</strong><span>tests passing · 90% coverage</span></article>
     <article><strong>4</strong><span>report formats · JSON, Markdown, HTML, SARIF</span></article>
   </div>
   <p class="note">Four additional lab targets are present but not measured on this platform. <a href="https://github.com/shashu123456/Inspectra/blob/main/docs/RESULTS.md">Full results</a>.</p>
@@ -44,13 +44,21 @@
 <section class="terminal">
   <h2>One command, four outputs</h2>
   <pre><code>$ inspectra scan http://127.0.0.1:8001 --yes --skip-ports --allow-private --authorized --format html
-Target   http://127.0.0.1:8001
-Posture  61.6 / 100 - D
-Summary  3 findings · 0 high · 2 medium · 0 low · 1 info
-medium  HDR-001  Missing security header: Strict-Transport-Security
-info    HTP-003  Web server software disclosed (with version)
-medium  TLS-001  HTTPS not available
-Reports written to inspectra-report</code></pre>
+Scan complete - 127.0.0.1
+Target: 127.0.0.1 - http://127.0.0.1:7591
+Posture: 0.0 / 100 - F
+MEDIUM findings: 6
+LOW findings: 5
+INFO findings: 5
+Checks run: 8
+
+Sev     Rule      Title                                       Where
+-------------------------------------------------------------------
+MEDIUM  CKI-001   Cookie missing Secure attribute: session    /
+MEDIUM  CKI-002   Cookie missing HttpOnly attribute:          /
+MEDIUM  HDR-001   Missing security header:                    GET / ->
+MEDIUM  TLS-001   HTTPS not available                         TLS handshake to 127.0.0.1:7591
+LOW     CKI-003   Cookie missing SameSite attribute:          /</code></pre>
 </section>
 
 <section class="links">

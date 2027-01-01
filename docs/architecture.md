@@ -22,6 +22,7 @@ Target → Authorize → Resolve & pin → Checks → Findings → Risk → Repo
 - `tls.py` — certificate expiry, self-signed and protocol checks
 - `http.py` — cached primary response, status, redirects, server disclosure
 - `headers.py` — security header presence
+- `cookies.py` — passive cookie attribute audit (`CKI-001`..`CKI-004`); reads the cached `Set-Cookie` headers, makes no request and never records cookie values
 - `robots.py` — disallowed paths in `robots.txt`
 - `directories.py` — optional common-path probes
 - `ports.py` — optional Nmap-based open ports
@@ -32,7 +33,7 @@ Checks run with bounded concurrency and per-host politeness. A missing Nmap bina
 
 ## 4. Findings
 
-`models.py` defines `Finding` with rule ID, title, category, severity, confidence, description, why-it-matters, evidence, recommendation, fingerprint and `evidence_hash`. Findings are merged deterministically.
+`models.py` defines `Finding` with rule ID, title, category, severity, confidence, description, why-it-matters, evidence, recommendation, optional `location`, fingerprint and `evidence_hash`. Findings are sorted with one shared key: severity rank (high → info), then category, rule ID, title and evidence. Every renderer uses the same order.
 
 ## 5. Risk
 
@@ -42,10 +43,10 @@ Checks run with bounded concurrency and per-host politeness. A missing Nmap bina
 
 `report/` contains four thin renderers:
 
-- `json_report.py` — stable machine-readable schema
-- `markdown_report.py` — human-readable Markdown
-- `html_report.py` — self-contained HTML
-- `sarif_report.py` — SARIF for CI/code-scanning upload
+- `json_report.py` — stable machine-readable schema (`schema_version` 1.1; adds `checks_run`, `checks_skipped`, `summary_by_category` and per-finding `location` without renaming or removing existing keys)
+- `markdown_report.py` — human-readable Markdown with mode/scope header, summary, category table and evidence
+- `html_report.py` — self-contained HTML with inline CSS only (no scripts, fonts or external assets), light/dark themes, responsive layout and print styles
+- `sarif_report.py` — SARIF 2.1.0 for CI/code-scanning upload; rule metadata includes `helpUri`, `defaultConfiguration.level`, tags and `security-severity`; each result has the correct `ruleIndex` for its deduplicated rule, `partialFingerprints` and a physical location
 
 Baselines are compared at this stage: `--save-baseline` writes a snapshot; `--baseline` emits only new findings.
 

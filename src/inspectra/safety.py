@@ -20,6 +20,9 @@ METADATA_ENDPOINTS = {
     "fd00:ec2::254",
 }
 
+#: Track warnings already printed to avoid duplicate warning messages.
+_WARNED: set = set()
+
 #: Explicitly blocked networks (ipaddress.is_private is False for 100.64/10 on 3.11).
 BLOCKED_NETWORKS = [
     ipaddress.ip_network("10.0.0.0/8"),
@@ -135,10 +138,10 @@ def validate_target(
                 f"Target {host!r} ({ip_str}) resolves to a private address. "
                 "--allow-private requires --authorized."
             )
-        print(
-            f"Warning: scanning private target {host!r} ({ip_str}). Home-lab testing only.",
-            file=sys.stderr,
-        )
+        warn_msg = f"Warning: scanning private target {host!r} ({ip_str}). Home-lab testing only."
+        if warn_msg not in _WARNED:
+            _WARNED.add(warn_msg)
+            print(warn_msg, file=sys.stderr)
 
     return ip_str
 

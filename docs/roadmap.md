@@ -12,6 +12,9 @@
 | 1.0.0 | ✅ Released | Core framework: 8 checks, risk engine, JSON/Markdown/HTML reports, live demo |
 | 2.0.0 | ✅ Released | SARIF output, GitHub Action, baseline diff, SSRF-safe targeting, redaction, deterministic replay + evidence_hash |
 | 2.1.0 | ✅ Released | Bounded concurrency (default 4), per-host max 2 in-flight, --delay (default 0.2s), per-run DNS/TLS caches |
+| 2.2.0 | ✅ Released | Terminal findings table, `--quiet`/`--no-findings`/`--findings-limit` |
+| 2.3.x | ✅ Released | Accuracy honesty, SARIF/SARIF CI flow, CLI help, run history, packaging fixes |
+| 2.4.0 | ✅ Released | Passive cookie security audit (`CKI-001`..`CKI-004`), JSON schema 1.1, HTML/SARIF/Markdown report upgrades |
 
 ## Version 3 — Next (candidates, prioritized)
 
@@ -20,9 +23,9 @@
    Trigger: when scan duration becomes a complaint.
 2. **Plugin system** — third-party checks via package entry points
    (`inspectra.checks`), with an API-stability policy and documentation.
-3. **More checks** — CORS misconfiguration, cookie attribute audit
-   (Secure/HttpOnly/SameSite), deeper CSP analysis, HSTS preload
-   eligibility.
+3. **More checks** — CORS misconfiguration, deeper CSP analysis, HSTS
+   preload eligibility. (Cookie attribute audit shipped in 2.4.0:
+   `CKI-001`..`CKI-004`.)
 4. **Passive subdomain enumeration** — certificate-transparency lookups
    (crt.sh); no brute force, no DNS enumeration.
 5. **Web dashboard** — read-only viewer for report JSON files and a

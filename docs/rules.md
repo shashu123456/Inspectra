@@ -1,0 +1,89 @@
+# Inspectra rule reference
+
+Every finding has a stable rule ID. This page is the reference used by the
+SARIF `helpUri` links (`https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#<rule-id-lowercase>`).
+
+## Cookies (`cookies`, passive)
+
+| Rule | Severity | What it means | Fix |
+|------|----------|---------------|-----|
+| `CKI-001` | medium | Cookie is missing the `Secure` attribute. | Add `Secure` so the cookie is sent only over HTTPS. |
+| `CKI-002` | medium | Cookie is missing the `HttpOnly` attribute. | Add `HttpOnly` so scripts cannot read the cookie. |
+| `CKI-003` | low | Cookie is missing the `SameSite` attribute. | Set `SameSite=Lax` or `Strict`. |
+| `CKI-004` | medium | Cookie uses `SameSite=None` (cross-site sending enabled). | Prefer `Lax`/`Strict`; if `None` is required, add `Secure`. |
+
+### CKI-001
+
+Cookie lacks `Secure`. Without it the browser can send the cookie over plain
+HTTP, so a network attacker can intercept the session. Confidence is high
+because the header is observed directly. Cookie values are never recorded.
+
+### CKI-002
+
+Cookie lacks `HttpOnly`. Client-side JavaScript can read the cookie, so an XSS
+flaw can steal the session.
+
+### CKI-003
+
+Cookie lacks `SameSite`. Browsers may attach the cookie to cross-site
+requests, which weakens CSRF defences.
+
+### CKI-004
+
+Cookie sets `SameSite=None`, which allows the cookie on cross-site requests.
+The finding notes whether `Secure` is present; a missing `Secure` also emits
+`CKI-001`.
+
+## Security headers (`security_headers`, passive)
+
+| Rule | Severity | Header | Fix |
+|------|----------|--------|-----|
+| `HDR-001` | medium (missing) / low (weak) | `Strict-Transport-Security` | Serve a long `max-age`; add `includeSubDomains`. |
+| `HDR-002` | medium (missing) / low (weak) | `Content-Security-Policy` | Set a restrictive policy. |
+| `HDR-003` | medium (missing) / low (weak) | `X-Frame-Options` | Set `DENY` or `SAMEORIGIN`. |
+| `HDR-004` | low | `X-Content-Type-Options` | Set `nosniff`. |
+| `HDR-005` | low | `Referrer-Policy` | Set `strict-origin-when-cross-origin` or stricter. |
+| `HDR-006` | low | `Permissions-Policy` | Restrict unused browser features. |
+| `HDR-007` | low | `Cross-Origin-Resource-Policy` | Set `same-origin` (or a justified value). |
+| `HDR-008` | info | `X-Powered-By` present | Remove the header. |
+| `HDR-009` | low | `X-XSS-Protection` present | Remove the header (obsolete). |
+
+## HTTP (`http`)
+
+| Rule | Severity | What it means |
+|------|----------|---------------|
+| `HTP-001` | medium | Plain HTTP does not redirect to HTTPS. |
+| `HTP-002` | info | Redirect chain detected. |
+| `HTP-003` | info | `Server` header discloses software (and possibly version). |
+| `HTP-004` | low | Root path returned an error status. |
+| `HTP-005` | medium | Verbose error message or stack trace exposed. |
+
+## TLS (`tls`)
+
+| Rule | Severity | What it means |
+|------|----------|---------------|
+| `TLS-001` | medium | HTTPS not available. |
+| `TLS-002` | medium | Certificate has expired. |
+| `TLS-003` | medium | Certificate expires soon. |
+| `TLS-004` | medium | Self-signed or untrusted certificate. |
+| `TLS-005` | medium | Hostname mismatch. |
+| `TLS-006` | medium | Old TLS protocol version enabled. |
+| `TLS-007` | medium | Weak certificate signature or key. |
+| `TLS-008` | medium | Certificate chain issue. |
+
+## Other checks
+
+| Rule | Category | Severity | What it means |
+|------|----------|----------|---------------|
+| `DNS-002` | dns | info | No A/AAAA records returned. |
+| `DNS-003` | dns | info | No MX records. |
+| `DNS-004` | dns | info | No TXT records. |
+| `PRT-001` | ports | info | Open ports observed. |
+| `PRT-002` | ports | info | Port scan skipped (Nmap missing). |
+| `PRT-003` | ports | info | Unexpected open port observed. |
+| `FPR-001` | fingerprinting | info | Technologies identified. |
+| `ROB-001` | robots | info | `robots.txt` not found. |
+| `ROB-002` | robots | info | `robots.txt` disallows crawler paths. |
+| `ROB-003` | robots | info | Sitemap referenced. |
+| `DIR-001` | directories | medium | Exposed directory/path. |
+| `DIR-002` | directories | info | Directory probe summary. |

@@ -31,11 +31,11 @@ The full 12-target live timed run could **not** be completed in the sandbox, so 
 
 ## Test suite
 
-Verified locally on 2026-11-21:
+Verified locally on 2027-01-01 (v2.4.0):
 
 ```text
-220 passed in 151.15s (0:02:31)
-TOTAL    1771 statements    196 missed    89%
+241 tests collected, 241 passed (exit 0)
+TOTAL    1991 statements    197 missed    90%
 ```
 
 ## Sample finding
@@ -57,30 +57,44 @@ Full report: [target1.json](reports/target1.json). Rendered HTML: [target1.html]
 
 ## Sample CLI output
 
+Real output from v2.4.0 against the local fixture server with a cookie finding:
+
 ```text
-Target   http://127.0.0.1:8001
-Posture  61.6 / 100 - D
-Summary  3 findings · 0 high · 2 medium · 0 low · 1 info
+Scan complete - 127.0.0.1
+Target: 127.0.0.1 - http://127.0.0.1:7591
+Posture: 0.0 / 100 - F
+HIGH findings: 0
+MEDIUM findings: 6
+LOW findings: 5
+INFO findings: 5
+Elapsed: 2.5s
+Checks run: 8
+Skipped: none
 
-medium  HDR-001  Missing security header: Strict-Transport-Security
-info    HTP-003  Web server software disclosed (with version)
-medium  TLS-001  HTTPS not available
-
-Reports written to inspectra-report
+Sev     Rule      Title                                       Where
+-------------------------------------------------------------------
+MEDIUM  CKI-001   Cookie missing Secure attribute: session    /
+MEDIUM  CKI-002   Cookie missing HttpOnly attribute:          /
+MEDIUM  HDR-001   Missing security header:                    GET / ->
+MEDIUM  HDR-002   Missing security header:                    GET / ->
+MEDIUM  HDR-003   Missing security header: X-Frame-Options    GET / -> X-Frame-Options header
+MEDIUM  TLS-001   HTTPS not available                         TLS handshake to 127.0.0.1:7591
+LOW     CKI-003   Cookie missing SameSite attribute:          /
+...
 ```
 
 ## Reports produced
 
 | Format | File | Notes |
 |--------|------|-------|
-| JSON | `inspectra-report/report.json` | Stable schema, evidence hashes included |
-| HTML | `inspectra-report/report.html` | Self-contained, no external assets |
-| Markdown | `inspectra-report/report.md` | Human-readable summary |
-| SARIF | `inspectra-report/report.sarif` | CI/code-scanning upload |
+| JSON | `inspectra-report/runs/<ts>_<target>/report.json` | Stable schema 1.1, evidence hashes, `summary_by_category`, `location` |
+| HTML | `inspectra-report/runs/<ts>_<target>/report.html` | Self-contained, light/dark, print-friendly, no external assets |
+| Markdown | `inspectra-report/runs/<ts>_<target>/report.md` | Human-readable summary with category table |
+| SARIF | `inspectra-report/runs/<ts>_<target>/report.sarif` | CI/code-scanning upload with rule metadata |
 
 ## Release and CI
 
-- PyPI: [`inspectra-cli` v2.3.6](https://pypi.org/project/inspectra-cli/)
+- PyPI: [`inspectra-cli` v2.4.0](https://pypi.org/project/inspectra-cli/)
 - CI: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 - Documented release workflow runs (from the master handoff): CI `44602078722`, Docker `44602207462`, Release `44602207465`.
 

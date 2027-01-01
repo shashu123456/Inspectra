@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from pathlib import Path
 
-from inspectra.models import Finding, ScanResult, Severity
+from inspectra.models import Finding, ScanResult, Severity, sort_findings
 from inspectra.utils import format_ist
 
 SEVERITY_ORDER = [Severity.HIGH, Severity.MEDIUM, Severity.LOW, Severity.INFO]
@@ -24,19 +25,34 @@ def render(result: ScanResult) -> str:
         f"**Target:** `{result.target.input}`",
         f"**Date:** {format_ist(result.metadata.started_at)}",
         f"**Tool:** {result.metadata.tool} {result.metadata.version}",
+        "**Mode:** passive (GET-only)",
         f"**Duration:** {result.metadata.duration_seconds:.1f}s",
-        "",
-        _posture_line(result),
-        "",
-        "## Summary",
-        "",
-        "| Severity | Count |",
-        "|----------|-------|",
     ]
+    if result.scope:
+        scope_parts = [f"{key}: {value}" for key, value in result.scope.items()]
+        lines.append(f"**Scope / Authorization:** {', '.join(scope_parts)}")
+    lines.extend(
+        [
+            "",
+            _posture_line(result),
+            "",
+            "## Summary",
+            "",
+            "| Severity | Count |",
+            "|----------|-------|",
+        ]
+    )
     for severity in SEVERITY_ORDER:
         lines.append(f"| {severity.value.capitalize()} | {result.count_by_severity(severity)} |")
     lines.append(f"| **Total** | **{result.total_findings}** |")
     lines.append("")
+    lines.append(
+        f"Checks run: {result.checks_run} · Skipped: {', '.join(result.checks_skipped) or 'none'}"
+    )
+    lines.append("")
+
+    if result.findings:
+        lines.extend(_category_table(result))
 
     if not result.findings:
         lines.append("No findings were recorded during this scan.")
@@ -44,11 +60,20 @@ def render(result: ScanResult) -> str:
     else:
         lines.append("## Findings")
         lines.append("")
-        for finding in _ordered(result):
+        for finding in sort_findings(result.findings):
             lines.extend(_finding_section(finding))
 
     lines.extend(["---", "", FOOTER, ""])
     return "\n".join(lines)
+
+
+def _category_table(result: ScanResult) -> list[str]:
+    counts = Counter(finding.category for finding in result.findings)
+    lines = ["| Category | Count |", "|----------|-------|"]
+    for category in sorted(counts):
+        lines.append(f"| {category} | {counts[category]} |")
+    lines.append("")
+    return lines
 
 
 def _posture_line(result: ScanResult) -> str:
@@ -57,28 +82,32 @@ def _posture_line(result: ScanResult) -> str:
     return f"## Posture Score: {result.posture_score:.1f} / 100 ({result.grade})"
 
 
-def _ordered(result: ScanResult) -> list[Finding]:
-    return sorted(
-        result.findings,
-        key=lambda finding: (SEVERITY_ORDER.index(finding.severity), finding.rule_id),
-    )
-
-
 def _finding_section(finding: Finding) -> list[str]:
     section = [
         f"### [{finding.severity.value.upper()}] {finding.rule_id} — {finding.title}",
         "",
         f"- **Category:** {finding.category}",
         f"- **Confidence:** {finding.confidence.value.capitalize()}",
-        f"- **What was observed:** {finding.description}",
-        f"- **Why it matters:** {finding.why_it_matters}",
-        f"- **Recommendation:** {finding.recommendation}",
     ]
+    if finding.location:
+        section.append(f"- **Location:** `{finding.location}`")
+    section.extend(
+        [
+            f"- **What was observed:** {finding.description}",
+            f"- **Why it matters:** {finding.why_it_matters}",
+            f"- **Recommendation:** {finding.recommendation}",
+        ]
+    )
     if finding.evidence:
         section.append("- **Evidence:**")
-        section.extend(f"  - `{line}`" for line in finding.evidence)
+        section.extend(f"  - `{_code(line)}`" for line in finding.evidence)
     section.append("")
     return section
+
+
+def _code(text: str) -> str:
+    """Make text safe inside a single-backtick Markdown code span."""
+    return text.replace("`", "'")
 
 
 def write(result: ScanResult, path: Path) -> None:

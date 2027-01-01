@@ -7,7 +7,10 @@ Run from the repo root with the project venv active:
 
 from __future__ import annotations
 
+import logging
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -23,7 +26,10 @@ INDEX_HTML = (
     b"<p>This fixture site is used to generate Inspectra's sample report.</p>"
     b"</body></html>"
 )
-ROBOTS_TXT = b"User-agent: *\nDisallow: /admin\nDisallow: /private\nSitemap: https://example.com/sitemap.xml\n"
+ROBOTS_TXT = (
+    b"User-agent: *\nDisallow: /admin\nDisallow: /private\n"
+    b"Sitemap: https://example.com/sitemap.xml\n"
+)
 
 
 def main_script() -> int:
@@ -32,11 +38,12 @@ def main_script() -> int:
     server.expect_request("/").respond_with_data(
         INDEX_HTML,
         status=200,
-        headers={
-            "Content-Type": "text/html; charset=utf-8",
-            "Server": "nginx/1.24.0",
-            "X-Powered-By": "PHP/7.4.3",
-        },
+        headers=[
+            ("Content-Type", "text/html; charset=utf-8"),
+            ("Server", "nginx/1.24.0"),
+            ("X-Powered-By", "PHP/7.4.3"),
+            ("Set-Cookie", "session=demo-session-value; Path=/"),
+        ],
     )
     server.expect_request("/robots.txt").respond_with_data(
         ROBOTS_TXT, status=200, headers={"Content-Type": "text/plain"}
@@ -47,9 +54,31 @@ def main_script() -> int:
 
     target = f"http://127.0.0.1:{server.port}"
     output_dir = REPO_ROOT / "examples" / "sample-report"
-    base_args = ["scan", target, "--yes", "--skip-ports", "--output-dir", str(output_dir)]
-    code = main([*base_args, "--format", "markdown"])
-    main([*base_args, "--format", "html"])
+    output_dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        run_root = Path(tmp) / "out"
+        code = main(
+            [
+                "scan",
+                target,
+                "--yes",
+                "--skip-ports",
+                "--allow-private",
+                "--authorized",
+                "--fail-on",
+                "none",
+                "--format",
+                "markdown,html,sarif",
+                "--output-dir",
+                str(run_root),
+            ]
+        )
+        logging.shutdown()
+        latest = run_root / "latest"
+        for name in ("report.json", "report.md", "report.html", "report.sarif"):
+            src = latest / name
+            if src.exists():
+                shutil.copy2(src, output_dir / name)
     server.stop()
     print(f"sample report written to {output_dir} (exit code {code})")
     return code

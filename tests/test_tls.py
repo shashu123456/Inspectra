@@ -84,7 +84,6 @@ def test_tls12_only_is_informational(monkeypatch) -> None:
 
 
 def test_https_unavailable_on_http_target(monkeypatch) -> None:
-
     def fail(hostname: str, port: int, insecure: bool = False) -> TlsInfo:
         raise TimeoutError("timed out")
 

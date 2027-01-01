@@ -1,47 +1,64 @@
 {
+  "schema_version": "1.1",
   "tool": "inspectra",
-  "version": "1.0.0",
-  "target": "http://127.0.0.1:1189",
-  "started_at": "2026-09-10T19:33:14.709554+00:00",
-  "started_at_ist": "2026-09-11 01:03:14 IST",
+  "version": "2.4.0",
+  "target": "http://127.0.0.1:7591",
+  "started_at": "2027-01-01T17:01:17.080899+00:00",
+  "started_at_ist": "2027-01-01 22:31:17 IST",
   "timezone_display": "Asia/Kolkata (UTC+05:30)",
-  "finished_at": "2026-09-10T19:33:15.127167+00:00",
-  "duration_seconds": 0.417613,
-  "posture_score": 4.0,
+  "finished_at": "2027-01-01T17:01:19.628420+00:00",
+  "duration_seconds": 2.547521,
+  "posture_score": 0.0,
   "grade": "F",
+  "checks_run": 8,
+  "checks_skipped": [],
   "summary": {
-    "total": 13,
+    "total": 16,
     "info": 5,
-    "low": 4,
-    "medium": 4,
+    "low": 5,
+    "medium": 6,
     "high": 0
+  },
+  "summary_by_category": {
+    "cookies": 3,
+    "fingerprinting": 1,
+    "http": 1,
+    "robots": 2,
+    "security_headers": 8,
+    "tls": 1
   },
   "findings": [
     {
-      "rule_id": "HTP-003",
-      "title": "Web server software disclosed (with version)",
-      "category": "http",
-      "severity": "info",
-      "confidence": "high",
-      "description": "The server disclosed its software via the Server header: 'Werkzeug/3.1.8 Python/3.11.9, nginx/1.24.0'.",
-      "why_it_matters": "Version numbers help attackers identify known vulnerabilities. Even without a version, the software name narrows the attack surface.",
-      "evidence": [
-        "Server: Werkzeug/3.1.8 Python/3.11.9, nginx/1.24.0"
-      ],
-      "recommendation": "Remove the 'Server' response header (or disable the framework option that adds it) to reduce information disclosure."
-    },
-    {
-      "rule_id": "TLS-001",
-      "title": "HTTPS not available",
-      "category": "tls",
+      "rule_id": "CKI-001",
+      "title": "Cookie missing Secure attribute: session",
+      "category": "cookies",
       "severity": "medium",
       "confidence": "high",
-      "description": "Could not establish a TLS connection to 127.0.0.1:1189: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1006)",
-      "why_it_matters": "Without HTTPS, all traffic \u2014 including credentials \u2014 is transmitted in plaintext.",
+      "description": "The cookie 'session' set by / is missing the Secure attribute.",
+      "why_it_matters": "Without Secure, the browser also sends the cookie over plain HTTP, so a network attacker can intercept the session.",
       "evidence": [
-        "TLS handshake to 127.0.0.1:1189 failed"
+        "Set-Cookie on / for cookie 'session': Secure attribute absent"
       ],
-      "recommendation": "Enable TLS on the server and redirect HTTP traffic to HTTPS."
+      "recommendation": "Add the Secure attribute so the cookie is only sent over HTTPS.",
+      "location": "/",
+      "fingerprint": "edc636a924d35d50f8c7ea3bae99deaed1089e19aa77d5183982cf1bbb382a2e",
+      "evidence_hash": "922dc79ae221d719"
+    },
+    {
+      "rule_id": "CKI-002",
+      "title": "Cookie missing HttpOnly attribute: session",
+      "category": "cookies",
+      "severity": "medium",
+      "confidence": "high",
+      "description": "The cookie 'session' set by / is missing the HttpOnly attribute.",
+      "why_it_matters": "Client-side JavaScript can read a cookie without HttpOnly; an XSS flaw could steal the session.",
+      "evidence": [
+        "Set-Cookie on / for cookie 'session': HttpOnly attribute absent"
+      ],
+      "recommendation": "Add the HttpOnly attribute so client-side scripts cannot read the cookie.",
+      "location": "/",
+      "fingerprint": "3c264ae1966153ae57cbf7fcc22e114bbfd2c08fab56692e6b4fa6d284cdc284",
+      "evidence_hash": "08d6d0cb4b6e9215"
     },
     {
       "rule_id": "HDR-001",
@@ -52,9 +69,12 @@
       "description": "The Strict-Transport-Security response header was not present on 127.0.0.1.",
       "why_it_matters": "HSTS tells browsers to only connect over HTTPS for a set period, protecting users from protocol-downgrade and cookie-hijacking attacks.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> Strict-Transport-Security header not present in the HTTP response"
       ],
-      "recommendation": "Set Strict-Transport-Security: max-age=31536000; includeSubDomains on every HTTPS response."
+      "recommendation": "Set Strict-Transport-Security: max-age=31536000; includeSubDomains on every HTTPS response.",
+      "location": null,
+      "fingerprint": "2a857642eb8b249353982f8205e389d2b66bf15aee3757f7ea810effade9e862",
+      "evidence_hash": "15361958abb846bb"
     },
     {
       "rule_id": "HDR-002",
@@ -65,9 +85,12 @@
       "description": "The Content-Security-Policy response header was not present on 127.0.0.1.",
       "why_it_matters": "CSP restricts which resources a page may load, sharply reducing the impact of cross-site scripting (XSS) and injection attacks.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> Content-Security-Policy header not present in the HTTP response"
       ],
-      "recommendation": "Add a Content-Security-Policy header with explicit source allowlists (start with default-src 'self' and tighten over time)."
+      "recommendation": "Add a Content-Security-Policy header with explicit source allowlists (start with default-src 'self' and tighten over time).",
+      "location": null,
+      "fingerprint": "d7be7c6a47dfb84c8c9203f5800ffca6433394f01448f618117da040b2228532",
+      "evidence_hash": "2cf97371f5d7988e"
     },
     {
       "rule_id": "HDR-003",
@@ -78,9 +101,44 @@
       "description": "The X-Frame-Options response header was not present on 127.0.0.1.",
       "why_it_matters": "Without clickjacking protection an attacker can embed the page in a transparent iframe and trick users into unintended actions.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> X-Frame-Options header not present in the HTTP response"
       ],
-      "recommendation": "Set X-Frame-Options: DENY (or SAMEORIGIN if framing by same-origin pages is required)."
+      "recommendation": "Set X-Frame-Options: DENY (or SAMEORIGIN if framing by same-origin pages is required).",
+      "location": null,
+      "fingerprint": "028447030ef942907ef2a41c712c990a477e76db696ed1ea726de07fb8483ab2",
+      "evidence_hash": "2cd9779314881e45"
+    },
+    {
+      "rule_id": "TLS-001",
+      "title": "HTTPS not available",
+      "category": "tls",
+      "severity": "medium",
+      "confidence": "high",
+      "description": "Could not establish a TLS connection to 127.0.0.1:7591: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1006)",
+      "why_it_matters": "Without HTTPS, all traffic \u2014 including credentials \u2014 is transmitted in plaintext.",
+      "evidence": [
+        "TLS handshake to 127.0.0.1:7591 failed"
+      ],
+      "recommendation": "Enable TLS on the server and redirect HTTP traffic to HTTPS.",
+      "location": null,
+      "fingerprint": "1793d7d6d46a50147b9092a425b015c55e6378436c8cfbb46656ac37b991780b",
+      "evidence_hash": "4523c1bdda4fa7ef"
+    },
+    {
+      "rule_id": "CKI-003",
+      "title": "Cookie missing SameSite attribute: session",
+      "category": "cookies",
+      "severity": "low",
+      "confidence": "high",
+      "description": "The cookie 'session' set by / is missing the SameSite attribute.",
+      "why_it_matters": "Without SameSite, browsers may attach the cookie to cross-site requests, which weakens CSRF defences.",
+      "evidence": [
+        "Set-Cookie on / for cookie 'session': SameSite attribute absent"
+      ],
+      "recommendation": "Set SameSite=Lax or Strict (or add Secure when SameSite=None is required).",
+      "location": "/",
+      "fingerprint": "3fa8c66eb8c3b9951344ca25a2beadb97dcbc5303ede0d7320594862ec695917",
+      "evidence_hash": "085736e283bd3cc0"
     },
     {
       "rule_id": "HDR-004",
@@ -91,9 +149,12 @@
       "description": "The X-Content-Type-Options response header was not present on 127.0.0.1.",
       "why_it_matters": "Without nosniff, browsers may guess the MIME type of a response, which can turn an upload into an executable script.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> X-Content-Type-Options header not present in the HTTP response"
       ],
-      "recommendation": "Set X-Content-Type-Options: nosniff on all responses."
+      "recommendation": "Set X-Content-Type-Options: nosniff on all responses.",
+      "location": null,
+      "fingerprint": "a3267eeb8c19602750876c8a138907d35748521ff753b9e43237a2194025847a",
+      "evidence_hash": "d8417ceba33aa97e"
     },
     {
       "rule_id": "HDR-005",
@@ -104,9 +165,12 @@
       "description": "The Referrer-Policy response header was not present on 127.0.0.1.",
       "why_it_matters": "Referrer-Policy controls how much of the previous URL is leaked to other sites, protecting sensitive query strings and paths.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> Referrer-Policy header not present in the HTTP response"
       ],
-      "recommendation": "Set Referrer-Policy: strict-origin-when-cross-origin (or no-referrer for highly sensitive applications)."
+      "recommendation": "Set Referrer-Policy: strict-origin-when-cross-origin (or no-referrer for highly sensitive applications).",
+      "location": null,
+      "fingerprint": "f8e554d47652a74cbaabc8c6237b0bd917ba36f96ed9223b707ddb80d1a86a25",
+      "evidence_hash": "2cfb929fabf2aa40"
     },
     {
       "rule_id": "HDR-006",
@@ -117,9 +181,12 @@
       "description": "The Permissions-Policy response header was not present on 127.0.0.1.",
       "why_it_matters": "Permissions-Policy restricts which browser features (camera, microphone, geolocation) a page and its frames may use.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> Permissions-Policy header not present in the HTTP response"
       ],
-      "recommendation": "Set Permissions-Policy with a restrictive default, e.g. Permissions-Policy: camera=(), microphone=(), geolocation=()."
+      "recommendation": "Set Permissions-Policy with a restrictive default, e.g. Permissions-Policy: camera=(), microphone=(), geolocation=().",
+      "location": null,
+      "fingerprint": "5e10ef23f3747f3f9e29d1233ccb0f8ecd622c5df8f357ff32b2be537137b4fc",
+      "evidence_hash": "b69d2faccfb0cb3b"
     },
     {
       "rule_id": "HDR-007",
@@ -130,22 +197,12 @@
       "description": "The Cross-Origin-Resource-Policy response header was not present on 127.0.0.1.",
       "why_it_matters": "CORP stops other origins from loading this site's resources, reducing cross-origin data leakage.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> Cross-Origin-Resource-Policy header not present in the HTTP response"
       ],
-      "recommendation": "Set Cross-Origin-Resource-Policy: same-origin unless cross-origin embedding is explicitly required."
-    },
-    {
-      "rule_id": "HDR-008",
-      "title": "Header should be removed: X-Powered-By",
-      "category": "security_headers",
-      "severity": "info",
-      "confidence": "high",
-      "description": "The X-Powered-By header is present on 127.0.0.1.",
-      "why_it_matters": "The X-Powered-By header reveals the framework and often its version, giving attackers a head start on known vulnerabilities.",
-      "evidence": [
-        "X-Powered-By: PHP/7.4.3"
-      ],
-      "recommendation": "Remove the 'X-Powered-By' response header (or disable the framework option that adds it) to reduce information disclosure."
+      "recommendation": "Set Cross-Origin-Resource-Policy: same-origin unless cross-origin embedding is explicitly required.",
+      "location": null,
+      "fingerprint": "c04d6880afcb97c7bd7fea992a16816684b54acbee3577cf3bb7dc4ead442496",
+      "evidence_hash": "3fcecac8e9d38e6a"
     },
     {
       "rule_id": "FPR-001",
@@ -156,10 +213,29 @@
       "description": "Identified the following technologies on 127.0.0.1: Nginx 1.24.0, PHP 7.4.3.",
       "why_it_matters": "Known technologies help prioritize patching and reveal the stack an attacker would study first.",
       "evidence": [
-        "Server: Werkzeug/3.1.8 Python/3.11.9, nginx/1.24.0",
+        "Server: Werkzeug/3.1.6 Python/3.11.9, nginx/1.24.0",
         "X-Powered-By: PHP/7.4.3"
       ],
-      "recommendation": "Keep all identified components patched and disable version disclosure where possible."
+      "recommendation": "Keep all identified components patched and disable version disclosure where possible.",
+      "location": null,
+      "fingerprint": "643d2de40dc84318d9ac616b5c129e52a30c2ce4ee162ece2fe9400406769436",
+      "evidence_hash": "b40dfe461ac83edb"
+    },
+    {
+      "rule_id": "HTP-003",
+      "title": "Web server software disclosed (with version)",
+      "category": "http",
+      "severity": "info",
+      "confidence": "high",
+      "description": "The server disclosed its software via the Server header: 'Werkzeug/3.1.6 Python/3.11.9, nginx/1.24.0'.",
+      "why_it_matters": "Version numbers help attackers identify known vulnerabilities. Even without a version, the software name narrows the attack surface.",
+      "evidence": [
+        "Server: Werkzeug/3.1.6 Python/3.11.9, nginx/1.24.0"
+      ],
+      "recommendation": "Remove the 'Server' response header (or disable the framework option that adds it) to reduce information disclosure.",
+      "location": null,
+      "fingerprint": "d8fb37e2291331664c9570a8cef19a13ac00961d3da295c166aa4cb7174b75df",
+      "evidence_hash": "c10508b607f3fa1c"
     },
     {
       "rule_id": "ROB-002",
@@ -173,7 +249,10 @@
         "/admin",
         "/private"
       ],
-      "recommendation": "Review the disallowed paths: sensitive content should be protected by authentication, not just robots.txt."
+      "recommendation": "Review the disallowed paths: sensitive content should be protected by authentication, not just robots.txt.",
+      "location": null,
+      "fingerprint": "0a8f010b5fff44da905973a3a276ba68ede40618a56a45c72bff1e3c34a4b766",
+      "evidence_hash": "9b9666c429831760"
     },
     {
       "rule_id": "ROB-003",
@@ -186,7 +265,30 @@
       "evidence": [
         "https://example.com/sitemap.xml"
       ],
-      "recommendation": "Confirm the sitemap does not list sensitive or unpublished URLs."
+      "recommendation": "Confirm the sitemap does not list sensitive or unpublished URLs.",
+      "location": null,
+      "fingerprint": "dc83c1b23831aa8fc7e46e1ff296950ee6b45f3f2a982c12f1657e27ffccf072",
+      "evidence_hash": "2011e91a432176f6"
+    },
+    {
+      "rule_id": "HDR-008",
+      "title": "Header should be removed: X-Powered-By",
+      "category": "security_headers",
+      "severity": "info",
+      "confidence": "high",
+      "description": "The X-Powered-By header is present on 127.0.0.1.",
+      "why_it_matters": "The X-Powered-By header reveals the framework and often its version, giving attackers a head start on known vulnerabilities.",
+      "evidence": [
+        "X-Powered-By: PHP/7.4.3"
+      ],
+      "recommendation": "Remove the 'X-Powered-By' response header (or disable the framework option that adds it) to reduce information disclosure.",
+      "location": null,
+      "fingerprint": "9dbf25bb02308e0ee6991a31fd0570bb4cdef02a123e236b7cc835edf5f46460",
+      "evidence_hash": "5654a4be9bf82297"
     }
-  ]
+  ],
+  "run_path": "C:\\Users\\kavitha\\AppData\\Local\\Temp\\tmprwdfy6rt\\out\\runs\\20270101-223119_http_127.0.0.1_7591",
+  "scope": {
+    "scope": "private-allowed"
+  }
 }

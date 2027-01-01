@@ -55,7 +55,7 @@ def _missing(rule: dict[str, Any], hostname: str) -> Finding:
         description=f"The {rule['name']} response header was not present on {hostname}.",
         why_it_matters=rule["explanation"],
         recommendation=rule["recommendation"],
-        evidence=["Header not present in the HTTP response"],
+        evidence=[f"GET / -> {rule['name']} header not present in the HTTP response"],
     )
 
 

@@ -29,7 +29,17 @@ def _load_checks() -> dict[str, Check]:
     Imported lazily so check modules can safely import ``CheckError`` from
     this package without creating a circular import.
     """
-    from inspectra.checks import directories, dns, fingerprint, headers, http, ports, robots, tls
+    from inspectra.checks import (
+        cookies,
+        directories,
+        dns,
+        fingerprint,
+        headers,
+        http,
+        ports,
+        robots,
+        tls,
+    )
 
     return {
         "dns": dns.run,
@@ -37,6 +47,7 @@ def _load_checks() -> dict[str, Check]:
         "http": http.run,
         "tls": tls.run,
         "headers": headers.run,
+        "cookies": cookies.run,
         "fingerprint": fingerprint.run,
         "robots": robots.run,
         "directories": directories.run,
@@ -45,12 +56,26 @@ def _load_checks() -> dict[str, Check]:
 
 ALL_CHECKS: dict[str, Check] = _load_checks()
 
+#: Short descriptions shown by ``inspectra scan --list-checks``.
+CHECK_DESCRIPTIONS: dict[str, str] = {
+    "dns": "DNS resolution and IP pinning",
+    "ports": "Open ports from Nmap (optional)",
+    "http": "HTTP reachability, redirects, server disclosure, error paths",
+    "tls": "TLS certificate and protocol checks",
+    "headers": "Security header assessment",
+    "cookies": "Cookie security attributes (Secure, HttpOnly, SameSite, SameSite=None)",
+    "fingerprint": "Technology fingerprinting",
+    "robots": "robots.txt inspection",
+    "directories": "Exposed common paths (opt-in)",
+}
+
 DEFAULT_CHECK_ORDER = [
     "dns",
     "ports",
     "http",
     "tls",
     "headers",
+    "cookies",
     "fingerprint",
     "robots",
 ]
@@ -60,8 +85,8 @@ def ordered_checks(include_directories: bool = False) -> list[tuple[str, Check]]
     """Return the checks in execution order.
 
     Order matters: HTTP must run before the checks that consume its cached
-    response (headers, fingerprint, robots), and DNS runs first so later
-    checks can rely on resolved addresses.
+    response (headers, cookies, fingerprint, robots), and DNS runs first so
+    later checks can rely on resolved addresses.
     """
     names = [*DEFAULT_CHECK_ORDER]
     if include_directories:
@@ -71,6 +96,7 @@ def ordered_checks(include_directories: bool = False) -> list[tuple[str, Check]]
 
 __all__ = [
     "ALL_CHECKS",
+    "CHECK_DESCRIPTIONS",
     "Check",
     "CheckError",
     "FatalCheckError",

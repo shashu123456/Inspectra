@@ -92,7 +92,11 @@ class DemoHandler(BaseHTTPRequestHandler):
         }
         if path in routes:
             body, content_type = routes[path]
-            self._send(200, body, content_type)
+            extra = None
+            if path in ("/", "/index.html"):
+                # A deliberately weak cookie so the cookie check has something to find.
+                extra = [("Set-Cookie", "session=demo-session; Path=/")]
+            self._send(200, body, content_type, extra_headers=extra)
         elif path == "/api/scan":
             self._send(200, self._run_scan(), "application/json")
         elif path == "/api/report/html":
@@ -101,14 +105,24 @@ class DemoHandler(BaseHTTPRequestHandler):
             self._serve_report("report.md", "text/plain; charset=utf-8")
         elif path == "/api/report/json":
             self._serve_report("report.json", "application/json")
+        elif path == "/api/report/sarif":
+            self._serve_report("report.sarif", "application/sarif+json")
         else:
             self._send(404, "not found", "text/plain; charset=utf-8")
 
-    def _send(self, status: int, body: str, content_type: str) -> None:
+    def _send(
+        self,
+        status: int,
+        body: str,
+        content_type: str,
+        extra_headers: list[tuple[str, str]] | None = None,
+    ) -> None:
         payload = body.encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(payload)))
+        for name, value in extra_headers or []:
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(payload)
 
@@ -135,20 +149,24 @@ class DemoHandler(BaseHTTPRequestHandler):
             str(REPORT_DIR),
         ]
         with SCAN_LOCK:
-            code = cli_main([*base, "--format", "markdown"])
-            cli_main([*base, "--format", "html"])
+            code = cli_main([*base, "--format", "markdown,html,sarif"])
+            latest = REPORT_DIR / "latest"
             try:
-                data = json.loads((REPORT_DIR / "report.json").read_text(encoding="utf-8"))
+                data = json.loads((latest / "report.json").read_text(encoding="utf-8"))
             except OSError:
                 data = {"error": "report.json missing", "exit_code": code}
             data["exit_code"] = code
             return json.dumps(data)
 
     def _serve_report(self, name: str, content_type: str) -> None:
-        try:
-            self._send(200, (REPORT_DIR / name).read_text(encoding="utf-8"), content_type)
-        except OSError:
-            self._send(404, "no scan yet — run the scan first", "text/plain")
+        candidates = [REPORT_DIR / "latest" / name, REPORT_DIR / name]
+        for candidate in candidates:
+            try:
+                self._send(200, candidate.read_text(encoding="utf-8"), content_type)
+                return
+            except OSError:
+                continue
+        self._send(404, "no scan yet - run the scan first", "text/plain")
 
 
 def main() -> None:

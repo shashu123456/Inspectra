@@ -30,20 +30,30 @@ A live, recorded sample report is available on the [project site](https://shashu
 
 ```text
 Scan complete - 127.0.0.1
-Target           127.0.0.1 - http://127.0.0.1:8001
-Posture          61.6 / 100 - D
-HIGH findings    0
-MEDIUM findings  2
-LOW findings     0
-INFO findings    1
-Elapsed          3.2s
-Checks run       7
-Skipped          none
+Target: 127.0.0.1 - http://127.0.0.1:7591
+Posture: 0.0 / 100 - F
+HIGH findings: 0
+MEDIUM findings: 6
+LOW findings: 5
+INFO findings: 5
+Elapsed: 2.5s
+Checks run: 8
+Skipped: none
 
-Sev   Rule     Title                                     Where
-MEDIUM HDR-001  Missing security header: Header not present in the HTTP
-MEDIUM TLS-001  HTTPS not available TLS handshake to 127.0.0.1:8001 failed
-INFO   HTP-003  Web server software disclosed (with Server: Python/3.11.9
+Sev     Rule      Title                                       Where
+-------------------------------------------------------------------
+MEDIUM  CKI-001   Cookie missing Secure attribute: session    /
+MEDIUM  CKI-002   Cookie missing HttpOnly attribute:          /
+MEDIUM  HDR-001   Missing security header:                    GET / ->
+MEDIUM  HDR-002   Missing security header:                    GET / ->
+MEDIUM  HDR-003   Missing security header: X-Frame-Options    GET / -> X-Frame-Options header
+MEDIUM  TLS-001   HTTPS not available                         TLS handshake to 127.0.0.1:7591
+LOW     CKI-003   Cookie missing SameSite attribute:          /
+...
+
+Top fixes:
+  1. Cookie missing Secure attribute: session  (CKI-001)
+     Add the Secure attribute so the cookie is only sent over HTTPS.
 
 Next:
   Open report:  /path/to/inspectra-report/runs/<ts>_127_0_0_1_8001
@@ -53,6 +63,9 @@ Next:
   History:      /path/to/inspectra-report/latest (latest run)
                 /path/to/inspectra-report (all runs)
 ```
+
+Example output from a real scan of the local fixture server. Cookie values are
+never shown: findings name the cookie and the missing attribute only.
 
 Every finding carries a rule ID, severity, confidence, evidence, why it matters, a recommendation, a fingerprint and a SHA-256 `evidence_hash`. See the [sample JSON report](https://github.com/shashu123456/Inspectra/blob/main/docs/reports/target1.json).
 
@@ -64,10 +77,22 @@ Every finding carries a rule ID, severity, confidence, evidence, why it matters,
 | TLS | `TLS-` | Certificate expiry, self-signed, protocol versions |
 | HTTP | `HTP-` | Server disclosure, error states, redirects |
 | Headers | `HDR-` | Missing or weak security headers |
+| Cookies | `CKI-` | Missing `Secure`/`HttpOnly`/`SameSite`, `SameSite=None` (passive, zero extra requests) |
 | Robots | `ROB-` | Disallowed paths in `robots.txt` |
 | Directories | `DIR-` | Exposed common paths (opt-in) |
 | Ports | `PRT-` | Open ports from Nmap (optional) |
 | Fingerprint | `FPR-` | Technology signals from cached responses |
+
+### Cookie rules (v2.4.0)
+
+| Rule | Severity | Finding | Fix |
+|------|----------|---------|-----|
+| `CKI-001` | medium | Cookie missing `Secure` | Add `Secure` so the cookie is only sent over HTTPS. |
+| `CKI-002` | medium | Cookie missing `HttpOnly` | Add `HttpOnly` so scripts cannot read the cookie. |
+| `CKI-003` | low | Cookie missing `SameSite` | Set `SameSite=Lax` or `Strict`. |
+| `CKI-004` | medium | Cookie uses `SameSite=None` | Prefer `Lax`/`Strict`; if `None` is required, add `Secure`. |
+
+Full rule reference (all checks): [docs/rules.md](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md).
 
 ## How it works
 
@@ -89,8 +114,8 @@ Full detail: [docs/architecture.md](https://github.com/shashu123456/Inspectra/bl
 | In-scope recall | **49/49 (100%)** across 8 measured lab targets |
 | Precision | **100%** — 0 unexplained false positives; 9 justified absences documented |
 | Determinism | Identical findings across 3 runs per target |
-| Test suite | **220 tests passed, 89% coverage** |
-| Current release | `inspectra-cli` v2.3.6 |
+| Test suite | **241 tests passed, 90% coverage** |
+| Current release | `inspectra-cli` v2.4.0 |
 
 Four additional lab targets are present but **not measured on this platform** (TLS handshake and path fixtures are unreliable on Windows). Nothing is claimed for them. See [docs/accuracy.md](https://github.com/shashu123456/Inspectra/blob/main/docs/accuracy.md) and the full [results page](https://github.com/shashu123456/Inspectra/blob/main/docs/RESULTS.md).
 
@@ -98,10 +123,10 @@ Four additional lab targets are present but **not measured on this platform** (T
 
 | Format | Flag | Use |
 |--------|------|-----|
-| JSON | `--format json` | Stable, machine-readable schema |
-| Markdown | `--format markdown` | Human-readable report |
-| HTML | `--format html` | Self-contained, shareable report |
-| SARIF | `--format sarif` | CI and code-scanning upload |
+| JSON | `--format json` | Stable schema (`schema_version` 1.1) with `summary_by_category`, `checks_run` and per-finding `location` |
+| Markdown | `--format markdown` | Human-readable report with summary, category table and evidence |
+| HTML | `--format html` | Self-contained, responsive, light/dark, print-friendly |
+| SARIF | `--format sarif` | SARIF 2.1.0 with rule metadata, `helpUri`, correct `ruleIndex`, tags, `security-severity` and `partialFingerprints` |
 
 ## Use in CI
 

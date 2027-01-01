@@ -119,3 +119,73 @@ def test_sarif_golden_file(tmp_path) -> None:
     assert loaded["$schema"] == SARIF_SCHEMA
     assert loaded["version"] == "2.1.0"
     assert len(loaded["runs"][0]["results"]) == 2
+
+
+def test_sarif_rule_index_matches_rule_for_repeated_rule_ids() -> None:
+    """Repeated rule IDs must still point at the right deduped rule."""
+    from inspectra.models import Confidence, Finding, ScanResult, Severity, Target
+
+    findings = [
+        Finding(
+            rule_id="CKI-001",
+            title="Cookie missing Secure attribute: a",
+            category="cookies",
+            severity=Severity.MEDIUM,
+            confidence=Confidence.HIGH,
+            description="d",
+            why_it_matters="w",
+            recommendation="r",
+            evidence=["Set-Cookie on / for cookie 'a': Secure attribute absent"],
+            location="/",
+        ),
+        Finding(
+            rule_id="CKI-001",
+            title="Cookie missing Secure attribute: b",
+            category="cookies",
+            severity=Severity.MEDIUM,
+            confidence=Confidence.HIGH,
+            description="d",
+            why_it_matters="w",
+            recommendation="r",
+            evidence=["Set-Cookie on / for cookie 'b': Secure attribute absent"],
+            location="/",
+        ),
+        Finding(
+            rule_id="CKI-003",
+            title="Cookie missing SameSite attribute: a",
+            category="cookies",
+            severity=Severity.LOW,
+            confidence=Confidence.HIGH,
+            description="d",
+            why_it_matters="w",
+            recommendation="r",
+            evidence=["Set-Cookie on / for cookie 'a': SameSite attribute absent"],
+            location="/",
+        ),
+    ]
+    result = ScanResult(
+        target=Target(
+            input="http://127.0.0.1:9000",
+            hostname="127.0.0.1",
+            port=9000,
+            scheme="http",
+        ),
+        findings=findings,
+    )
+    data = render(result)
+    run = data["runs"][0]
+    rules = run["tool"]["driver"]["rules"]
+    assert [rule["id"] for rule in rules] == ["CKI-001", "CKI-003"]
+    for item in run["results"]:
+        assert rules[item["ruleIndex"]]["id"] == item["ruleId"]
+    cki = rules[0]
+    assert cki["helpUri"].endswith("docs/rules.md#cki-001")
+    assert cki["defaultConfiguration"]["level"] == "warning"
+    assert "security" in cki["properties"]["tags"]
+    assert cki["properties"]["security-severity"] == "5.5"
+    assert cki["help"]["markdown"]
+    first = next(r for r in run["results"] if r["ruleId"] == "CKI-001")
+    assert first["partialFingerprints"]["inspectraEvidenceHash/v1"] is not None
+    assert first["locations"][0]["physicalLocation"]["artifactLocation"]["uri"] == (
+        "http://127.0.0.1:9000/"
+    )

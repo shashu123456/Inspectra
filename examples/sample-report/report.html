@@ -3,259 +3,693 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inspectra Report — http://127.0.0.1:1189</title>
+<meta name="color-scheme" content="light dark">
+<title>Inspectra Report — http://127.0.0.1:7591</title>
 <style>
+:root {
+  --bg: #F1F5F9;
+  --panel: #FFFFFF;
+  --text: #0F172A;
+  --muted: #64748B;
+  --border: #E2E8F0;
+  --accent: #2563EB;
+  --code-bg: #F1F5F9;
+  --evidence-bg: #0B1220;
+  --evidence-text: #CBD5E1;
+  --high: #DC2626;
+  --medium: #D97706;
+  --low: #2563EB;
+  --info: #64748B;
+  --high-bg: #FEE2E2;
+  --medium-bg: #FEF3C7;
+  --low-bg: #DBEAFE;
+  --info-bg: #F1F5F9;
+  --good: #16A34A;
+  --good-bg: #DCFCE7;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+@media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f172a;
-    --panel: #1e293b;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-    --border: #334155;
-    --high: #ef4444;
-    --medium: #f59e0b;
-    --low: #eab308;
-    --info: #38bdf8;
-    --good: #22c55e;
-    --warn: #f59e0b;
-    --bad: #ef4444;
+    --bg: #0B1220;
+    --panel: #111C2E;
+    --text: #E2E8F0;
+    --muted: #94A3B8;
+    --border: #24344B;
+    --accent: #60A5FA;
+    --code-bg: #1E293B;
+    --high-bg: #450A0A;
+    --medium-bg: #451A03;
+    --low-bg: #172554;
+    --info-bg: #1E293B;
+    --good-bg: #052E16;
+    --shadow: none;
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.55;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  line-height: 1.6;
+}
+.wrap { max-width: 1140px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+header.report-header {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.75rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow);
+}
+.brand {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.35rem;
+}
+h1 { font-size: 1.65rem; line-height: 1.25; margin: 0 0 0.75rem; letter-spacing: -0.01em; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.chip strong { color: var(--text); font-weight: 600; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+code {
+  background: var(--code-bg);
+  padding: 0.08rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.kpi {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  box-shadow: var(--shadow);
+}
+.kpi .label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.kpi .value { font-size: 1.6rem; font-weight: 800; margin-top: 0.1rem; }
+.kpi.posture { display: flex; align-items: center; gap: 1rem; }
+.kpi.posture .score { font-size: 2.1rem; font-weight: 800; line-height: 1; }
+.kpi.posture .score small { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+.grade {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.kpi.high .value { color: var(--high); }
+.kpi.medium .value { color: var(--medium); }
+.kpi.low .value { color: var(--low); }
+.kpi.info .value { color: var(--info); }
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem 1.4rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow);
+}
+.panel h2 { margin: 0 0 0.6rem; font-size: 1.05rem; }
+.posture-note { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.top-fixes ol { margin: 0; padding-left: 1.2rem; }
+.top-fixes li { margin-bottom: 0.55rem; font-size: 0.92rem; }
+.top-fixes .fix-rule { color: var(--muted); font-size: 0.8rem; }
+.top-fixes .fix-rec { color: var(--muted); display: block; font-size: 0.86rem; }
+h2.section-title {
+  font-size: 1.2rem;
+  margin: 1.75rem 0 0.85rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+h2.section-title .count { color: var(--muted); font-size: 0.9rem; font-weight: 500; }
+.categories { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+.category-pill {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+article.finding {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: 12px;
+  padding: 1.2rem 1.3rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+  break-inside: avoid;
+}
+article.finding.sev-high { border-left-color: var(--high); }
+article.finding.sev-medium { border-left-color: var(--medium); }
+article.finding.sev-low { border-left-color: var(--low); }
+article.finding.sev-info { border-left-color: var(--info); }
+.badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.55rem; }
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.badge.sev-high { color: var(--high); background: var(--high-bg); }
+.badge.sev-medium { color: var(--medium); background: var(--medium-bg); }
+.badge.sev-low { color: var(--low); background: var(--low-bg); }
+.badge.sev-info { color: var(--info); background: var(--info-bg); }
+.badge.confidence { color: var(--muted); background: var(--info-bg); }
+.badge.category { color: var(--accent); background: var(--low-bg); }
+article.finding h3 { margin: 0; font-size: 1.02rem; line-height: 1.4; }
+article.finding h3 .rule-id { color: var(--accent); margin-right: 0.3rem; }
+.finding-meta {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 0.25rem 0.9rem;
+  margin: 0.8rem 0;
+  font-size: 0.84rem;
+}
+.finding-meta dt { color: var(--muted); font-weight: 600; }
+.finding-meta dd { margin: 0; overflow-wrap: anywhere; }
+.finding-body p { margin: 0.45rem 0; font-size: 0.9rem; }
+.finding-body p strong { font-weight: 600; }
+details.evidence { margin-top: 0.7rem; }
+details.evidence summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+details.evidence pre {
+  background: var(--evidence-bg);
+  color: var(--evidence-text);
+  border-radius: 8px;
+  padding: 0.7rem 0.85rem;
+  margin: 0.5rem 0 0;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+.empty {
+  background: var(--panel);
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--muted);
+}
+.empty .mark {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--good-bg);
+  color: var(--good);
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+}
+footer.report-footer {
+  margin-top: 2rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem 1.4rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+footer.report-footer p { margin: 0.25rem 0; }
+footer.report-footer dl {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 0.2rem 0.8rem;
+  margin: 0.6rem 0;
+  font-size: 0.8rem;
+}
+footer.report-footer dt { font-weight: 600; }
+footer.report-footer dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpi.posture { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .wrap { padding: 1rem 0.75rem 2rem; }
+  header.report-header { padding: 1.1rem; }
+  h1 { font-size: 1.3rem; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .finding-meta { grid-template-columns: 1fr; }
+  footer.report-footer dl { grid-template-columns: 1fr; }
+}
+@media print {
+  body { background: #FFFFFF; }
+  .wrap { max-width: none; padding: 0; }
+  header.report-header, .kpi, .panel, article.finding, footer.report-footer {
+    box-shadow: none;
   }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 2rem 1.25rem; }
-  header h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
-  header h1 span { color: var(--muted); font-weight: 400; }
-  .meta { color: var(--muted); font-size: .9rem; margin: .25rem 0 1.5rem; }
-  .meta code { background: var(--panel); padding: .1rem .35rem; border-radius: 4px; }
-
-  .score-card {
-    display: flex; gap: 1.25rem; align-items: center;
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;
-  }
-  .score { font-size: 2.4rem; font-weight: 700; }
-  .score small { color: var(--muted); }
-  .grade {
-    font-size: 2rem; font-weight: 800; min-width: 3.5rem; text-align: center;
-    border: 2px solid; border-radius: 10px; padding: .15rem .6rem;
-  }
-  .grade.good { color: var(--good); border-color: var(--good); }
-  .grade.warn { color: var(--warn); border-color: var(--warn); }
-  .grade.bad { color: var(--bad); border-color: var(--bad); }
-  .summary { display: flex; gap: .75rem; flex-wrap: wrap; }
-  .summary .chip {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 999px; padding: .3rem .75rem; font-size: .85rem;
-  }
-  .sev-high { color: var(--high); }
-  .sev-medium { color: var(--medium); }
-  .sev-low { color: var(--low); }
-  .sev-info { color: var(--info); }
-
-  h2 { font-size: 1.15rem; margin: 1.75rem 0 .75rem; }
-  .finding {
-    background: var(--panel); border: 1px solid var(--border);
-    border-left: 4px solid var(--border);
-    border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1rem;
-  }
-  .finding.sev-high { border-left-color: var(--high); }
-  .finding.sev-medium { border-left-color: var(--medium); }
-  .finding.sev-low { border-left-color: var(--low); }
-  .finding.sev-info { border-left-color: var(--info); }
-  .finding h3 { margin: 0 0 .6rem; font-size: 1rem; }
-  .badge {
-    display: inline-block; font-size: .7rem; font-weight: 700;
-    background: var(--panel); border: 1px solid currentColor;
-    border-radius: 6px; padding: .1rem .45rem; color: var(--text);
-  }
-  .finding.sev-high .badge { color: var(--high); }
-  .finding.sev-medium .badge { color: var(--medium); }
-  .finding.sev-low .badge { color: var(--low); }
-  .finding.sev-info .badge { color: var(--info); }
-  dl { display: grid; grid-template-columns: 10rem 1fr; gap: .35rem .75rem; margin: 0; }
-  dt { color: var(--muted); font-size: .85rem; }
-  dd { margin: 0; font-size: .9rem; }
-  details { margin-top: .6rem; }
-  summary { color: var(--muted); cursor: pointer; font-size: .85rem; }
-  pre {
-    background: #0b1220; color: #cbd5e1; border: 1px solid var(--border);
-    border-radius: 8px; padding: .75rem; overflow-x: auto; font-size: .8rem;
-  }
-  .empty { color: var(--muted); }
-  footer {
-    margin-top: 2rem; padding: 1rem 1.25rem; color: var(--muted);
-    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
-    font-size: .85rem;
-  }
+  article.finding { break-inside: avoid; page-break-inside: avoid; }
+  details.evidence { display: block; }
+  details.evidence > summary { display: none; }
+  details.evidence pre { background: #F1F5F9; color: #0F172A; border: 1px solid #E2E8F0; }
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>Inspectra <span>Security Assessment Report</span></h1>
-    <p class="meta">
-      Target: <code>http://127.0.0.1:1189</code> ·
-      2026-09-11 01:03:14 IST ·
-      inspectra 1.0.0
-    </p>
+  <header class="report-header">
+    <div class="brand">Inspectra Security Assessment Report</div>
+    <h1>http://127.0.0.1:7591</h1>
+    <div class="chips"><span class="chip"><strong>Target</strong> <code>http://127.0.0.1:7591</code></span><span class="chip"><strong>Started</strong> 2027-01-01 22:31:17 IST</span><span class="chip"><strong>Tool</strong> inspectra 2.4.0</span><span class="chip"><strong>Mode</strong> passive (GET-only)</span><span class="chip"><strong>Scope</strong> scope: private-allowed</span></div>
   </header>
 
-  <section class="score-card">
-    <div class="score">4.0<small> / 100</small></div>
-    <div class="grade bad">F</div>
-    <div class="summary">
-      <span class="chip sev-high">High 0</span>
-      <span class="chip sev-medium">Medium 4</span>
-      <span class="chip sev-low">Low 4</span>
-      <span class="chip sev-info">Info 5</span>
+  <section class="kpis" aria-label="Key results">
+    <div class="kpi posture">
+      <div>
+        <div class="label">Posture score</div>
+        <div class="score">0.0<small> / 100</small></div>
+      </div>
+      <span class="grade" style="background:#DC2626">F</span>
     </div>
+    <div class="kpi"><div class="label">Total</div>
+      <div class="value">16</div></div>
+    <div class="kpi high"><div class="label">High</div>
+      <div class="value">0</div></div>
+    <div class="kpi medium"><div class="label">Medium</div>
+      <div class="value">6</div></div>
+    <div class="kpi low"><div class="label">Low</div>
+      <div class="value">5</div></div>
+    <div class="kpi info"><div class="label">Info</div>
+      <div class="value">5</div></div>
+    <div class="kpi"><div class="label">Checks run</div>
+      <div class="value">8</div></div>
   </section>
 
-  <h2>Findings (13)</h2>
+  <section class="panel">
+    <h2>Executive summary</h2>
+    <p class="posture-note">Critical posture - urgent remediation needed across multiple areas. Checks ran in
+    2.5s with 8 checks;
+    0 skipped.</p>
+  </section>
 
-  <article class="finding sev-medium">
-    <h3><span class="badge">MEDIUM</span> HDR-001 — Missing security header: Strict-Transport-Security</h3>
-    <dl>
-      <dt>What was observed</dt><dd>The Strict-Transport-Security response header was not present on 127.0.0.1.</dd>
-      <dt>Why it matters</dt><dd>HSTS tells browsers to only connect over HTTPS for a set period, protecting users from protocol-downgrade and cookie-hijacking attacks.</dd>
-      <dt>Confidence</dt><dd>Medium</dd>
-      <dt>Recommendation</dt><dd>Set Strict-Transport-Security: max-age=31536000; includeSubDomains on every HTTPS response.</dd>
-    </dl>
-    <details><summary>Evidence (1)</summary><pre>Header not present in the HTTP response</pre></details>
-  </article>
-  <article class="finding sev-medium">
-    <h3><span class="badge">MEDIUM</span> HDR-002 — Missing security header: Content-Security-Policy</h3>
-    <dl>
-      <dt>What was observed</dt><dd>The Content-Security-Policy response header was not present on 127.0.0.1.</dd>
-      <dt>Why it matters</dt><dd>CSP restricts which resources a page may load, sharply reducing the impact of cross-site scripting (XSS) and injection attacks.</dd>
-      <dt>Confidence</dt><dd>Medium</dd>
-      <dt>Recommendation</dt><dd>Add a Content-Security-Policy header with explicit source allowlists (start with default-src 'self' and tighten over time).</dd>
-    </dl>
-    <details><summary>Evidence (1)</summary><pre>Header not present in the HTTP response</pre></details>
-  </article>
-  <article class="finding sev-medium">
-    <h3><span class="badge">MEDIUM</span> HDR-003 — Missing security header: X-Frame-Options</h3>
-    <dl>
-      <dt>What was observed</dt><dd>The X-Frame-Options response header was not present on 127.0.0.1.</dd>
-      <dt>Why it matters</dt><dd>Without clickjacking protection an attacker can embed the page in a transparent iframe and trick users into unintended actions.</dd>
-      <dt>Confidence</dt><dd>Medium</dd>
-      <dt>Recommendation</dt><dd>Set X-Frame-Options: DENY (or SAMEORIGIN if framing by same-origin pages is required).</dd>
-    </dl>
-    <details><summary>Evidence (1)</summary><pre>Header not present in the HTTP response</pre></details>
-  </article>
-  <article class="finding sev-medium">
-    <h3><span class="badge">MEDIUM</span> TLS-001 — HTTPS not available</h3>
-    <dl>
-      <dt>What was observed</dt><dd>Could not establish a TLS connection to 127.0.0.1:1189: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1006)</dd>
-      <dt>Why it matters</dt><dd>Without HTTPS, all traffic — including credentials — is transmitted in plaintext.</dd>
-      <dt>Confidence</dt><dd>High</dd>
-      <dt>Recommendation</dt><dd>Enable TLS on the server and redirect HTTP traffic to HTTPS.</dd>
-    </dl>
-    <details><summary>Evidence (1)</summary><pre>TLS handshake to 127.0.0.1:1189 failed</pre></details>
-  </article>
-  <article class="finding sev-low">
-    <h3><span class="badge">LOW</span> HDR-004 — Missing security header: X-Content-Type-Options</h3>
-    <dl>
-      <dt>What was observed</dt><dd>The X-Content-Type-Options response header was not present on 127.0.0.1.</dd>
-      <dt>Why it matters</dt><dd>Without nosniff, browsers may guess the MIME type of a response, which can turn an upload into an executable script.</dd>
-      <dt>Confidence</dt><dd>Medium</dd>
-      <dt>Recommendation</dt><dd>Set X-Content-Type-Options: nosniff on all responses.</dd>
-    </dl>
-    <details><summary>Evidence (1)</summary><pre>Header not present in the HTTP response</pre></details>
-  </article>
-  <article class="finding sev-low">
-    <h3><span class="badge">LOW</span> HDR-005 — Missing security header: Referrer-Policy</h3>
-    <dl>
-      <dt>What was observed</dt><dd>The Referrer-Policy response header was not present on 127.0.0.1.</dd>
-      <dt>Why it matters</dt><dd>Referrer-Policy controls how much of the previous URL is leaked to other sites, protecting sensitive query strings and paths.</dd>
-      <dt>Confidence</dt><dd>Medium</dd>
-      <dt>Recommendation</dt><dd>Set Referrer-Policy: strict-origin-when-cross-origin (or no-referrer for highly sensitive applications).</dd>
-    </dl>
-    <details><summary>Evidence (1)</summary><pre>Header not present in the HTTP response</pre></details>
-  </article>
-  <article class="finding sev-low">
-    <h3><span class="badge">LOW</span> HDR-006 — Missing security header: Permissions-Policy</h3>
-    <dl>
-      <dt>What was observed</dt><dd>The Permissions-Policy response header was not present on 127.0.0.1.</dd>
-      <dt>Why it matters</dt><dd>Permissions-Policy restricts which browser features (camera, microphone, geolocation) a page and its frames may use.</dd>
-      <dt>Confidence</dt><dd>Medium</dd>
-      <dt>Recommendation</dt><dd>Set Permissions-Policy with a restrictive default, e.g. Permissions-Policy: camera=(), microphone=(), geolocation=().</dd>
-    </dl>
-    <details><summary>Evidence (1)</summary><pre>Header not present in the HTTP response</pre></details>
-  </article>
-  <article class="finding sev-low">
-    <h3><span class="badge">LOW</span> HDR-007 — Missing security header: Cross-Origin-Resource-Policy</h3>
-    <dl>
-      <dt>What was observed</dt><dd>The Cross-Origin-Resource-Policy response header was not present on 127.0.0.1.</dd>
-      <dt>Why it matters</dt><dd>CORP stops other origins from loading this site's resources, reducing cross-origin data leakage.</dd>
-      <dt>Confidence</dt><dd>Medium</dd>
-      <dt>Recommendation</dt><dd>Set Cross-Origin-Resource-Policy: same-origin unless cross-origin embedding is explicitly required.</dd>
-    </dl>
-    <details><summary>Evidence (1)</summary><pre>Header not present in the HTTP response</pre></details>
-  </article>
-  <article class="finding sev-info">
-    <h3><span class="badge">INFO</span> FPR-001 — Technologies identified</h3>
-    <dl>
-      <dt>What was observed</dt><dd>Identified the following technologies on 127.0.0.1: Nginx 1.24.0, PHP 7.4.3.</dd>
-      <dt>Why it matters</dt><dd>Known technologies help prioritize patching and reveal the stack an attacker would study first.</dd>
-      <dt>Confidence</dt><dd>Medium</dd>
-      <dt>Recommendation</dt><dd>Keep all identified components patched and disable version disclosure where possible.</dd>
-    </dl>
-    <details><summary>Evidence (2)</summary><pre>Server: Werkzeug/3.1.8 Python/3.11.9, nginx/1.24.0
-X-Powered-By: PHP/7.4.3</pre></details>
-  </article>
-  <article class="finding sev-info">
-    <h3><span class="badge">INFO</span> HDR-008 — Header should be removed: X-Powered-By</h3>
-    <dl>
-      <dt>What was observed</dt><dd>The X-Powered-By header is present on 127.0.0.1.</dd>
-      <dt>Why it matters</dt><dd>The X-Powered-By header reveals the framework and often its version, giving attackers a head start on known vulnerabilities.</dd>
-      <dt>Confidence</dt><dd>High</dd>
-      <dt>Recommendation</dt><dd>Remove the 'X-Powered-By' response header (or disable the framework option that adds it) to reduce information disclosure.</dd>
-    </dl>
-    <details><summary>Evidence (1)</summary><pre>X-Powered-By: PHP/7.4.3</pre></details>
-  </article>
-  <article class="finding sev-info">
-    <h3><span class="badge">INFO</span> HTP-003 — Web server software disclosed (with version)</h3>
-    <dl>
-      <dt>What was observed</dt><dd>The server disclosed its software via the Server header: 'Werkzeug/3.1.8 Python/3.11.9, nginx/1.24.0'.</dd>
-      <dt>Why it matters</dt><dd>Version numbers help attackers identify known vulnerabilities. Even without a version, the software name narrows the attack surface.</dd>
-      <dt>Confidence</dt><dd>High</dd>
-      <dt>Recommendation</dt><dd>Remove the 'Server' response header (or disable the framework option that adds it) to reduce information disclosure.</dd>
-    </dl>
-    <details><summary>Evidence (1)</summary><pre>Server: Werkzeug/3.1.8 Python/3.11.9, nginx/1.24.0</pre></details>
-  </article>
-  <article class="finding sev-info">
-    <h3><span class="badge">INFO</span> ROB-002 — robots.txt disallows crawler access to paths</h3>
-    <dl>
-      <dt>What was observed</dt><dd>robots.txt disallows 2 path(s) from crawlers.</dd>
-      <dt>Why it matters</dt><dd>Disallowed paths are excluded from search engines, not from attackers. Anything listed here should be reviewed for exposure.</dd>
-      <dt>Confidence</dt><dd>High</dd>
-      <dt>Recommendation</dt><dd>Review the disallowed paths: sensitive content should be protected by authentication, not just robots.txt.</dd>
-    </dl>
-    <details><summary>Evidence (2)</summary><pre>/admin
-/private</pre></details>
-  </article>
-  <article class="finding sev-info">
-    <h3><span class="badge">INFO</span> ROB-003 — Sitemap referenced in robots.txt</h3>
-    <dl>
-      <dt>What was observed</dt><dd>robots.txt references 1 sitemap location(s).</dd>
-      <dt>Why it matters</dt><dd>Sitemaps expose the site structure to crawlers (and to anyone reading robots.txt).</dd>
-      <dt>Confidence</dt><dd>High</dd>
-      <dt>Recommendation</dt><dd>Confirm the sitemap does not list sensitive or unpublished URLs.</dd>
-    </dl>
-    <details><summary>Evidence (1)</summary><pre>https://example.com/sitemap.xml</pre></details>
-  </article>
+  <section class="panel top-fixes"><h2>Top fixes</h2><ol><li>Cookie missing Secure attribute: session <span class="fix-rule">(CKI-001)</span><span class="fix-rec">Add the Secure attribute so the cookie is only sent over HTTPS.</span></li><li>Cookie missing HttpOnly attribute: session <span class="fix-rule">(CKI-002)</span><span class="fix-rec">Add the HttpOnly attribute so client-side scripts cannot read the cookie.</span></li><li>Missing security header: Strict-Transport-Security <span class="fix-rule">(HDR-001)</span><span class="fix-rec">Set Strict-Transport-Security: max-age=31536000; includeSubDomains on every HTTPS response.</span></li></ol></section>
 
-  <footer>
-    Generated by <strong>Inspectra</strong> — a passive security assessment
-    framework. It observes, assesses, explains and reports; it never exploits.
-    Only scan systems you own or are authorized to test.
-  </footer>
+  <h2 class="section-title">Findings <span class="count">(16)</span></h2>
+  <div class="categories"><span class="category-pill">cookies 3</span><span class="category-pill">fingerprinting 1</span><span class="category-pill">http 1</span><span class="category-pill">robots 2</span><span class="category-pill">security_headers 8</span><span class="category-pill">tls 1</span></div>
+  
+<article class="finding sev-medium" id="CKI-001">
+  <div class="badges">
+    <span class="badge sev-medium">MEDIUM</span>
+    <span class="badge confidence">HIGH</span>
+    <span class="badge category">cookies</span>
+  </div>
+  <h3><span class="rule-id">CKI-001</span> Cookie missing Secure attribute: session</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>cookies</dd>
+    <dt>Affected asset</dt><dd><code>/</code></dd>
+    <dt>Rule ID</dt><dd><code>CKI-001</code></dd>
+    <dt>Evidence hash</dt><dd><code>922dc79ae221d719</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> The cookie &#x27;session&#x27; set by / is missing the Secure attribute.</p>
+    <p><strong>Why it matters:</strong> Without Secure, the browser also sends the cookie over plain HTTP, so a network attacker can intercept the session.</p>
+    <p><strong>Remediation:</strong> Add the Secure attribute so the cookie is only sent over HTTPS.</p>
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">Set-Cookie on / for cookie &#x27;session&#x27;: Secure attribute absent
+</pre></details>
+  </div>
+</article>
+
+<article class="finding sev-medium" id="CKI-002">
+  <div class="badges">
+    <span class="badge sev-medium">MEDIUM</span>
+    <span class="badge confidence">HIGH</span>
+    <span class="badge category">cookies</span>
+  </div>
+  <h3><span class="rule-id">CKI-002</span> Cookie missing HttpOnly attribute: session</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>cookies</dd>
+    <dt>Affected asset</dt><dd><code>/</code></dd>
+    <dt>Rule ID</dt><dd><code>CKI-002</code></dd>
+    <dt>Evidence hash</dt><dd><code>08d6d0cb4b6e9215</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> The cookie &#x27;session&#x27; set by / is missing the HttpOnly attribute.</p>
+    <p><strong>Why it matters:</strong> Client-side JavaScript can read a cookie without HttpOnly; an XSS flaw could steal the session.</p>
+    <p><strong>Remediation:</strong> Add the HttpOnly attribute so client-side scripts cannot read the cookie.</p>
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">Set-Cookie on / for cookie &#x27;session&#x27;: HttpOnly attribute absent
+</pre></details>
+  </div>
+</article>
+
+<article class="finding sev-medium" id="HDR-001">
+  <div class="badges">
+    <span class="badge sev-medium">MEDIUM</span>
+    <span class="badge confidence">MEDIUM</span>
+    <span class="badge category">security_headers</span>
+  </div>
+  <h3><span class="rule-id">HDR-001</span> Missing security header: Strict-Transport-Security</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>security_headers</dd>
+    <dt>Affected asset</dt><dd><code>GET / -&gt; Strict-Transport-Security header not present in the HTTP response</code></dd>
+    <dt>Rule ID</dt><dd><code>HDR-001</code></dd>
+    <dt>Evidence hash</dt><dd><code>15361958abb846bb</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> The Strict-Transport-Security response header was not present on 127.0.0.1.</p>
+    <p><strong>Why it matters:</strong> HSTS tells browsers to only connect over HTTPS for a set period, protecting users from protocol-downgrade and cookie-hijacking attacks.</p>
+    <p><strong>Remediation:</strong> Set Strict-Transport-Security: max-age=31536000; includeSubDomains on every HTTPS response.</p>
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">GET / -&gt; Strict-Transport-Security header not present in the HTTP response
+</pre></details>
+  </div>
+</article>
+
+<article class="finding sev-medium" id="HDR-002">
+  <div class="badges">
+    <span class="badge sev-medium">MEDIUM</span>
+    <span class="badge confidence">MEDIUM</span>
+    <span class="badge category">security_headers</span>
+  </div>
+  <h3><span class="rule-id">HDR-002</span> Missing security header: Content-Security-Policy</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>security_headers</dd>
+    <dt>Affected asset</dt><dd><code>GET / -&gt; Content-Security-Policy header not present in the HTTP response</code></dd>
+    <dt>Rule ID</dt><dd><code>HDR-002</code></dd>
+    <dt>Evidence hash</dt><dd><code>2cf97371f5d7988e</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> The Content-Security-Policy response header was not present on 127.0.0.1.</p>
+    <p><strong>Why it matters:</strong> CSP restricts which resources a page may load, sharply reducing the impact of cross-site scripting (XSS) and injection attacks.</p>
+    <p><strong>Remediation:</strong> Add a Content-Security-Policy header with explicit source allowlists (start with default-src &#x27;self&#x27; and tighten over time).</p>
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">GET / -&gt; Content-Security-Policy header not present in the HTTP response
+</pre></details>
+  </div>
+</article>
+
+<article class="finding sev-medium" id="HDR-003">
+  <div class="badges">
+    <span class="badge sev-medium">MEDIUM</span>
+    <span class="badge confidence">MEDIUM</span>
+    <span class="badge category">security_headers</span>
+  </div>
+  <h3><span class="rule-id">HDR-003</span> Missing security header: X-Frame-Options</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>security_headers</dd>
+    <dt>Affected asset</dt><dd><code>GET / -&gt; X-Frame-Options header not present in the HTTP response</code></dd>
+    <dt>Rule ID</dt><dd><code>HDR-003</code></dd>
+    <dt>Evidence hash</dt><dd><code>2cd9779314881e45</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> The X-Frame-Options response header was not present on 127.0.0.1.</p>
+    <p><strong>Why it matters:</strong> Without clickjacking protection an attacker can embed the page in a transparent iframe and trick users into unintended actions.</p>
+    <p><strong>Remediation:</strong> Set X-Frame-Options: DENY (or SAMEORIGIN if framing by same-origin pages is required).</p>
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">GET / -&gt; X-Frame-Options header not present in the HTTP response
+</pre></details>
+  </div>
+</article>
+
+<article class="finding sev-medium" id="TLS-001">
+  <div class="badges">
+    <span class="badge sev-medium">MEDIUM</span>
+    <span class="badge confidence">HIGH</span>
+    <span class="badge category">tls</span>
+  </div>
+  <h3><span class="rule-id">TLS-001</span> HTTPS not available</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>tls</dd>
+    <dt>Affected asset</dt><dd><code>TLS handshake to 127.0.0.1:7591 failed</code></dd>
+    <dt>Rule ID</dt><dd><code>TLS-001</code></dd>
+    <dt>Evidence hash</dt><dd><code>4523c1bdda4fa7ef</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> Could not establish a TLS connection to 127.0.0.1:7591: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1006)</p>
+    <p><strong>Why it matters:</strong> Without HTTPS, all traffic — including credentials — is transmitted in plaintext.</p>
+    <p><strong>Remediation:</strong> Enable TLS on the server and redirect HTTP traffic to HTTPS.</p>
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">TLS handshake to 127.0.0.1:7591 failed
+</pre></details>
+  </div>
+</article>
+
+<article class="finding sev-low" id="CKI-003">
+  <div class="badges">
+    <span class="badge sev-low">LOW</span>
+    <span class="badge confidence">HIGH</span>
+    <span class="badge category">cookies</span>
+  </div>
+  <h3><span class="rule-id">CKI-003</span> Cookie missing SameSite attribute: session</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>cookies</dd>
+    <dt>Affected asset</dt><dd><code>/</code></dd>
+    <dt>Rule ID</dt><dd><code>CKI-003</code></dd>
+    <dt>Evidence hash</dt><dd><code>085736e283bd3cc0</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> The cookie &#x27;session&#x27; set by / is missing the SameSite attribute.</p>
+    <p><strong>Why it matters:</strong> Without SameSite, browsers may attach the cookie to cross-site requests, which weakens CSRF defences.</p>
+    <p><strong>Remediation:</strong> Set SameSite=Lax or Strict (or add Secure when SameSite=None is required).</p>
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">Set-Cookie on / for cookie &#x27;session&#x27;: SameSite attribute absent
+</pre></details>
+  </div>
+</article>
+
+<article class="finding sev-low" id="HDR-004">
+  <div class="badges">
+    <span class="badge sev-low">LOW</span>
+    <span class="badge confidence">MEDIUM</span>
+    <span class="badge category">security_headers</span>
+  </div>
+  <h3><span class="rule-id">HDR-004</span> Missing security header: X-Content-Type-Options</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>security_headers</dd>
+    <dt>Affected asset</dt><dd><code>GET / -&gt; X-Content-Type-Options header not present in the HTTP response</code></dd>
+    <dt>Rule ID</dt><dd><code>HDR-004</code></dd>
+    <dt>Evidence hash</dt><dd><code>d8417ceba33aa97e</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> The X-Content-Type-Options response header was not present on 127.0.0.1.</p>
+    <p><strong>Why it matters:</strong> Without nosniff, browsers may guess the MIME type of a response, which can turn an upload into an executable script.</p>
+    <p><strong>Remediation:</strong> Set X-Content-Type-Options: nosniff on all responses.</p>
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">GET / -&gt; X-Content-Type-Options header not present in the HTTP response
+</pre></details>
+  </div>
+</article>
+
+<article class="finding sev-low" id="HDR-005">
+  <div class="badges">
+    <span class="badge sev-low">LOW</span>
+    <span class="badge confidence">MEDIUM</span>
+    <span class="badge category">security_headers</span>
+  </div>
+  <h3><span class="rule-id">HDR-005</span> Missing security header: Referrer-Policy</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>security_headers</dd>
+    <dt>Affected asset</dt><dd><code>GET / -&gt; Referrer-Policy header not present in the HTTP response</code></dd>
+    <dt>Rule ID</dt><dd><code>HDR-005</code></dd>
+    <dt>Evidence hash</dt><dd><code>2cfb929fabf2aa40</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> The Referrer-Policy response header was not present on 127.0.0.1.</p>
+    <p><strong>Why it matters:</strong> Referrer-Policy controls how much of the previous URL is leaked to other sites, protecting sensitive query strings and paths.</p>
+    <p><strong>Remediation:</strong> Set Referrer-Policy: strict-origin-when-cross-origin (or no-referrer for highly sensitive applications).</p>
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">GET / -&gt; Referrer-Policy header not present in the HTTP response
+</pre></details>
+  </div>
+</article>
+
+<article class="finding sev-low" id="HDR-006">
+  <div class="badges">
+    <span class="badge sev-low">LOW</span>
+    <span class="badge confidence">MEDIUM</span>
+    <span class="badge category">security_headers</span>
+  </div>
+  <h3><span class="rule-id">HDR-006</span> Missing security header: Permissions-Policy</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>security_headers</dd>
+    <dt>Affected asset</dt><dd><code>GET / -&gt; Permissions-Policy header not present in the HTTP response</code></dd>
+    <dt>Rule ID</dt><dd><code>HDR-006</code></dd>
+    <dt>Evidence hash</dt><dd><code>b69d2faccfb0cb3b</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> The Permissions-Policy response header was not present on 127.0.0.1.</p>
+    <p><strong>Why it matters:</strong> Permissions-Policy restricts which browser features (camera, microphone, geolocation) a page and its frames may use.</p>
+    <p><strong>Remediation:</strong> Set Permissions-Policy with a restrictive default, e.g. Permissions-Policy: camera=(), microphone=(), geolocation=().</p>
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">GET / -&gt; Permissions-Policy header not present in the HTTP response
+</pre></details>
+  </div>
+</article>
+
+<article class="finding sev-low" id="HDR-007">
+  <div class="badges">
+    <span class="badge sev-low">LOW</span>
+    <span class="badge confidence">MEDIUM</span>
+    <span class="badge category">security_headers</span>
+  </div>
+  <h3><span class="rule-id">HDR-007</span> Missing security header: Cross-Origin-Resource-Policy</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>security_headers</dd>
+    <dt>Affected asset</dt><dd><code>GET / -&gt; Cross-Origin-Resource-Policy header not present in the HTTP response</code></dd>
+    <dt>Rule ID</dt><dd><code>HDR-007</code></dd>
+    <dt>Evidence hash</dt><dd><code>3fcecac8e9d38e6a</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> The Cross-Origin-Resource-Policy response header was not present on 127.0.0.1.</p>
+    <p><strong>Why it matters:</strong> CORP stops other origins from loading this site&#x27;s resources, reducing cross-origin data leakage.</p>
+    <p><strong>Remediation:</strong> Set Cross-Origin-Resource-Policy: same-origin unless cross-origin embedding is explicitly required.</p>
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">GET / -&gt; Cross-Origin-Resource-Policy header not present in the HTTP response
+</pre></details>
+  </div>
+</article>
+
+<article class="finding sev-info" id="FPR-001">
+  <div class="badges">
+    <span class="badge sev-info">INFO</span>
+    <span class="badge confidence">MEDIUM</span>
+    <span class="badge category">fingerprinting</span>
+  </div>
+  <h3><span class="rule-id">FPR-001</span> Technologies identified</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>fingerprinting</dd>
+    <dt>Affected asset</dt><dd><code>Server: Werkzeug/3.1.6 Python/3.11.9, nginx/1.24.0</code></dd>
+    <dt>Rule ID</dt><dd><code>FPR-001</code></dd>
+    <dt>Evidence hash</dt><dd><code>b40dfe461ac83edb</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> Identified the following technologies on 127.0.0.1: Nginx 1.24.0, PHP 7.4.3.</p>
+    <p><strong>Why it matters:</strong> Known technologies help prioritize patching and reveal the stack an attacker would study first.</p>
+    <p><strong>Remediation:</strong> Keep all identified components patched and disable version disclosure where possible.</p>
+    <details class="evidence"><summary>Evidence (2)</summary><pre class="evidence-lines">Server: Werkzeug/3.1.6 Python/3.11.9, nginx/1.24.0
+X-Powered-By: PHP/7.4.3
+</pre></details>
+  </div>
+</article>
+
+<article class="finding sev-info" id="HTP-003">
+  <div class="badges">
+    <span class="badge sev-info">INFO</span>
+    <span class="badge confidence">HIGH</span>
+    <span class="badge category">http</span>
+  </div>
+  <h3><span class="rule-id">HTP-003</span> Web server software disclosed (with version)</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>http</dd>
+    <dt>Affected asset</dt><dd><code>Server: Werkzeug/3.1.6 Python/3.11.9, nginx/1.24.0</code></dd>
+    <dt>Rule ID</dt><dd><code>HTP-003</code></dd>
+    <dt>Evidence hash</dt><dd><code>c10508b607f3fa1c</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> The server disclosed its software via the Server header: &#x27;Werkzeug/3.1.6 Python/3.11.9, nginx/1.24.0&#x27;.</p>
+    <p><strong>Why it matters:</strong> Version numbers help attackers identify known vulnerabilities. Even without a version, the software name narrows the attack surface.</p>
+    <p><strong>Remediation:</strong> Remove the &#x27;Server&#x27; response header (or disable the framework option that adds it) to reduce information disclosure.</p>
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">Server: Werkzeug/3.1.6 Python/3.11.9, nginx/1.24.0
+</pre></details>
+  </div>
+</article>
+
+<article class="finding sev-info" id="ROB-002">
+  <div class="badges">
+    <span class="badge sev-info">INFO</span>
+    <span class="badge confidence">HIGH</span>
+    <span class="badge category">robots</span>
+  </div>
+  <h3><span class="rule-id">ROB-002</span> robots.txt disallows crawler access to paths</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>robots</dd>
+    <dt>Affected asset</dt><dd><code>/admin</code></dd>
+    <dt>Rule ID</dt><dd><code>ROB-002</code></dd>
+    <dt>Evidence hash</dt><dd><code>9b9666c429831760</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> robots.txt disallows 2 path(s) from crawlers.</p>
+    <p><strong>Why it matters:</strong> Disallowed paths are excluded from search engines, not from attackers. Anything listed here should be reviewed for exposure.</p>
+    <p><strong>Remediation:</strong> Review the disallowed paths: sensitive content should be protected by authentication, not just robots.txt.</p>
+    <details class="evidence"><summary>Evidence (2)</summary><pre class="evidence-lines">/admin
+/private
+</pre></details>
+  </div>
+</article>
+
+<article class="finding sev-info" id="ROB-003">
+  <div class="badges">
+    <span class="badge sev-info">INFO</span>
+    <span class="badge confidence">HIGH</span>
+    <span class="badge category">robots</span>
+  </div>
+  <h3><span class="rule-id">ROB-003</span> Sitemap referenced in robots.txt</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>robots</dd>
+    <dt>Affected asset</dt><dd><code>https://example.com/sitemap.xml</code></dd>
+    <dt>Rule ID</dt><dd><code>ROB-003</code></dd>
+    <dt>Evidence hash</dt><dd><code>2011e91a432176f6</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> robots.txt references 1 sitemap location(s).</p>
+    <p><strong>Why it matters:</strong> Sitemaps expose the site structure to crawlers (and to anyone reading robots.txt).</p>
+    <p><strong>Remediation:</strong> Confirm the sitemap does not list sensitive or unpublished URLs.</p>
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">https://example.com/sitemap.xml
+</pre></details>
+  </div>
+</article>
+
+<article class="finding sev-info" id="HDR-008">
+  <div class="badges">
+    <span class="badge sev-info">INFO</span>
+    <span class="badge confidence">HIGH</span>
+    <span class="badge category">security_headers</span>
+  </div>
+  <h3><span class="rule-id">HDR-008</span> Header should be removed: X-Powered-By</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>security_headers</dd>
+    <dt>Affected asset</dt><dd><code>X-Powered-By: PHP/7.4.3</code></dd>
+    <dt>Rule ID</dt><dd><code>HDR-008</code></dd>
+    <dt>Evidence hash</dt><dd><code>5654a4be9bf82297</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> The X-Powered-By header is present on 127.0.0.1.</p>
+    <p><strong>Why it matters:</strong> The X-Powered-By header reveals the framework and often its version, giving attackers a head start on known vulnerabilities.</p>
+    <p><strong>Remediation:</strong> Remove the &#x27;X-Powered-By&#x27; response header (or disable the framework option that adds it) to reduce information disclosure.</p>
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">X-Powered-By: PHP/7.4.3
+</pre></details>
+  </div>
+</article>
+
+
+  
+<footer class="report-footer">
+  <p><strong>Disclaimer:</strong> This report was generated by Inspectra, a passive
+  security assessment tool. Inspectra never exploits: it observes, assesses,
+  explains and reports. Only scan systems you own or are authorized to test.</p>
+  <dl><dt>Tool</dt><dd>inspectra 2.4.0</dd><dt>Target</dt><dd>http://127.0.0.1:7591</dd><dt>Started</dt><dd>2027-01-01 22:31:17 IST</dd><dt>Duration</dt><dd>2.5s</dd><dt>Checks run</dt><dd>8</dd><dt>Skipped</dt><dd>none</dd><dt>Scope</dt><dd>scope: private-allowed</dd></dl>
+</footer>
+
 </div>
 </body>
 </html>

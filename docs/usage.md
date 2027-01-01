@@ -37,9 +37,17 @@ Output lands in `./inspectra-report/`:
 
 | File | Purpose |
 |------|---------|
-| `report.md` | Human-readable Markdown report (default) |
-| `report.json` | Machine-readable results for tooling |
+| `runs/<timestamp>_<target>/report.json` | Machine-readable results (always written; schema version 1.1) |
+| `runs/<timestamp>_<target>/report.html` | Self-contained HTML report (default format) |
+| `runs/<timestamp>_<target>/report.md` | Human-readable Markdown (`--format markdown`) |
+| `runs/<timestamp>_<target>/report.sarif` | SARIF 2.1.0 for CI (`--format sarif`) |
+| `latest/` | Mirror of the most recent run |
+| `history.jsonl` | One line per run (score, grade, counts) |
 | `inspectra.log` | Structured scan log |
+
+Every finding has a rule ID, severity, confidence, evidence, `evidence_hash`
+and optional `location`. Use `-o PATH` with one `--format` to write a single
+file instead of the run-history layout.
 
 Timestamps in all human-facing reports are shown in **Indian Standard Time**
 (`Asia/Kolkata`, UTC+05:30, e.g. `2026-09-08 18:24:53 IST`). The JSON report
@@ -65,8 +73,9 @@ scan's reports.
 A static copy of a sample report is hosted on GitHub Pages:
 https://shashu123456.github.io/Inspectra/
 
-The report was generated from a passive scan of example.com and is provided
-for demonstration purposes only. Do not scan systems you do not own or are not
+The hosted report (`site/report.html`) was generated from a passive scan of a
+local fixture server (`scripts/generate_sample_report.py`) and is provided for
+demonstration purposes only. Do not scan systems you do not own or are not
 explicitly authorized to test.
 
 ## Command Reference
@@ -165,7 +174,7 @@ inspectra scan http://127.0.0.1:9999 --replay tests/fixtures/replay \
 
 `--replay` implies offline mode: no sockets are opened, no DNS lookups are
 made, and checks that require raw sockets (DNS, port discovery, TLS) are
-skipped. Only HTTP-layer checks (headers, schema, robots, fingerprinting)
+skipped. Only HTTP-layer checks (headers, cookies, robots, fingerprinting)
 are replayed — a replayed report is a subset of a live one.
 
 Replay covers HTTP-based checks. Raw-socket checks (DNS, ports, TLS handshake) are skipped because they cannot be served from fixtures.

@@ -52,6 +52,27 @@ class Finding:
     fingerprint: str | None = None
     _baseline_status: str | None = None
     evidence_hash: str | None = None
+    location: str | None = None
+
+
+#: Canonical severity rank used to order findings (highest first).
+SEVERITY_RANK: dict[str, int] = {"high": 0, "medium": 1, "low": 2, "info": 3}
+
+
+def finding_sort_key(finding: Finding) -> tuple[int, str, str, str, str]:
+    """Deterministic output order: severity, category, rule ID, title, evidence."""
+    return (
+        SEVERITY_RANK.get(finding.severity.value, 99),
+        finding.category,
+        finding.rule_id,
+        finding.title,
+        finding.evidence[0] if finding.evidence else "",
+    )
+
+
+def sort_findings(findings: list[Finding]) -> list[Finding]:
+    """Return findings in the canonical order shared by every renderer."""
+    return sorted(findings, key=finding_sort_key)
 
 
 @dataclass(slots=True)
