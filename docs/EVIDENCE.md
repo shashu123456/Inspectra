@@ -377,3 +377,27 @@ python -m ruff format --check .  exit 0
 python -m mypy src               exit 0
 ```
 
+
+
+## P21 — Release 2.12.0: batch mode, posture trend, hardening and content (2027-01-01)
+
+### Local gates (v2.12.0)
+
+```text
+python -m pytest                295 passed in 248.99s (exit 0)
+coverage                         TOTAL 2506 statements, 228 missed, 91%
+python -m ruff check .           exit 0
+python -m ruff format --check .  exit 0
+python -m mypy src               exit 0 (39 source files)
+python benchmarks/accuracy.py --all  recall 61/61 (100%), precision 100%, FP=0, deterministic YES (v2.11.0 run, unchanged)
+```
+
+### Sample refresh
+
+- `python scripts/generate_sample_report.py` regenerated `examples/sample-report/*` with v2.12.0 (12 checks, 17 findings: 6 medium, 5 low, 6 info) and copied them to `site/report.{html,json,md,sarif}`.
+
+### Repository settings applied via `gh api` and verified
+
+- `security_and_analysis`: `dependabot_security_updates` enabled; `secret_scanning` enabled (pre-existing); `secret_scanning_push_protection` enabled (pre-existing); `secret_scanning_non_provider_patterns` and `secret_scanning_validity_checks` stayed `disabled` after PATCH (manual UI step remains).
+- Dependabot alerts: `PUT /vulnerability-alerts` → 204; automated security fixes: `PUT /automated-security-fixes` → 204.
+- Branch protection on `main`: required status checks `test (3.11)`, `test (3.12)` (strict), `enforce_admins: false`, force pushes and deletions disabled.

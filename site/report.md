@@ -1,10 +1,10 @@
 # Inspectra Security Assessment Report
 
-**Target:** `http://127.0.0.1:35282`
-**Date:** 2027-01-01 23:42:18 IST
-**Tool:** inspectra 2.10.0
+**Target:** `http://127.0.0.1:5048`
+**Date:** 2027-01-02 00:16:22 IST
+**Tool:** inspectra 2.12.0
 **Mode:** passive (GET-only)
-**Duration:** 2.5s
+**Duration:** 2.3s
 **Scope / Authorization:** scope: private-allowed
 
 ## Posture Score: 0.0 / 100 (F)
@@ -89,11 +89,11 @@ Checks run: 12 · Skipped: none
 
 - **Category:** tls
 - **Confidence:** High
-- **What was observed:** Could not establish a TLS connection to 127.0.0.1:35282: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1006)
+- **What was observed:** Could not establish a TLS connection to 127.0.0.1:5048: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1006)
 - **Why it matters:** Without HTTPS, all traffic — including credentials — is transmitted in plaintext.
 - **Recommendation:** Enable TLS on the server and redirect HTTP traffic to HTTPS.
 - **Evidence:**
-  - `TLS handshake to 127.0.0.1:35282 failed`
+  - `TLS handshake to 127.0.0.1:5048 failed`
 
 ### [LOW] CKI-003 — Cookie missing SameSite attribute: session
 

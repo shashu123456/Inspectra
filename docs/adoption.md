@@ -17,7 +17,7 @@ pip install inspectra-cli
 inspectra scan https://example.com --yes --skip-ports --format html
 
 # 3. Open the report
-open inspectra-report/report.html
+open inspectra-report/latest/report.html
 ```
 
 **Expected output** (abbreviated):
@@ -30,15 +30,18 @@ HIGH findings    0
 MEDIUM findings  3
 LOW findings     2
 INFO findings    4
-Checks run       7
+Checks run       12
 Skipped          none
 
 Sev   Rule     Title                                       Where
-medium HDR-001 Missing security header: Strict-Transpo… Header not present in the HT…
-medium HDR-002 Missing security header: Content-Securi… Header not present in the HT…
-medium HDR-003 Missing security header: X-Frame-Optio… Header not present in the HT…
-… and 8 more - see the report
-Reports written to inspectra-report
+MEDIUM  CKI-001   Cookie missing Secure attribute: session    /
+MEDIUM  CKI-002   Cookie missing HttpOnly attribute:          /
+MEDIUM  HDR-001   Missing security header:                    GET / ->
+MEDIUM  HDR-002   Missing security header:                    GET / ->
+MEDIUM  HDR-003   Missing security header: X-Frame-Options    GET / -> X-Frame-Options header
+MEDIUM  TLS-001   HTTPS not available                         TLS handshake to 127.0.0.1:9000
+LOW     CKI-003   Cookie missing SameSite attribute:          /
+...
 ```
 
 The full report includes every finding with rule ID, severity, evidence, and
@@ -74,9 +77,10 @@ authorized targets. Run one command, get a posture score, a findings table
 with rule IDs, and SARIF output for CI. No exploits, no payloads — observe,
 assess, explain, report.
 
-In a recent scan of 8 measured lab targets, Inspectra achieved 100% in-scope recall
-and 100% precision with zero false positives. All results are deterministic
-across repeated scans.
+On 10 measured lab targets, Inspectra achieved 100% in-scope recall (61/61)
+and 100% precision with zero unexplained false positives. All results are
+deterministic across repeated scans; 4 additional lab targets are explicitly
+not measured on Windows.
 
 Try it: `pip install inspectra-cli`
 
@@ -93,8 +97,8 @@ targets.
 - SARIF output for GitHub Code Scanning
 - SSRF-safe: DNS resolved once, IP pinned, private addresses blocked by default
 
-Measured on 8 lab targets: 100% recall, 100% precision, 0 false positives,
-deterministic across 3 runs each.
+Measured on 10 lab targets: 61/61 in-scope recall, 100% precision, 0
+unexplained false positives, deterministic across 3 runs each.
 
 https://pypi.org/project/inspectra-cli/
 
@@ -110,7 +114,7 @@ Features:
 - Custom check extension point via --rules-dir
 
 Benchmarks: 100% in-scope recall, 100% precision, FP=0, deterministic=YES
-across 8 lab targets scanned 3 times each.
+across 10 lab targets scanned 3 times each.
 
 https://pypi.org/project/inspectra-cli/
 
@@ -129,7 +133,8 @@ Key design decisions:
 - Consent gate: explicit authorization required before scanning
 - Deterministic: sorted findings, bounded concurrency, cached DNS/TLS
 
-Measured accuracy: 100% recall, 100% precision on in-scope findings across
-8 lab targets, zero false positives, deterministic across repeated scans.
+Measured accuracy: 61/61 in-scope recall, 100% precision across 10 lab
+targets, zero unexplained false positives, deterministic across repeated
+scans.
 
 Read more: https://pypi.org/project/inspectra-cli/

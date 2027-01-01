@@ -154,6 +154,49 @@ point of the tool.
 | `1` | Scan completed, findings present |
 | `2` | Scan failed or authorization declined |
 
+## Batch mode (multi-target)
+
+Scan several authorized targets from a text file, one at a time:
+
+```bash
+inspectra batch targets.txt --yes --skip-ports --format html --trend
+```
+
+`targets.txt` has one target per line; blank lines and lines starting with `#`
+are comments. Duplicates are removed and the limit is 100 targets. Each target
+goes through the same normalize and SSRF guard as `scan`; an invalid or blocked
+target is recorded with status `invalid` or `blocked` and is not scanned, while
+the remaining targets continue. Targets run sequentially (never in parallel)
+and each target uses the per-host `--delay`.
+
+Per-target reports are written to
+`<output-dir>/batch/<timestamp>/<NN_target>/report.json` (always) plus
+`report.html`, `report.md` or `report.sarif` for the requested `--format`
+list. The JSON summary is written to `--summary PATH` (default
+`<output-dir>/batch-summary.json`) with `schema_version` 1.0 and, for each
+target: `target`, `status` (`ok`, `invalid`, `blocked`, `error`),
+`hostname`, `port`, `scheme`, `posture_score`, `grade`, `total_findings`,
+`findings` (`high`, `medium`, `low`, `info`), `checks_run`,
+`duration_seconds`, `report_dir`, `error` and `trend`.
+
+Exit codes: `2` if any target was invalid, blocked or failed (checked first);
+otherwise `1` when any scanned target has a finding at or above `--fail-on`;
+otherwise `0`.
+
+### Posture history and trend
+
+Every scan and every batch target appends one line to
+`<output-dir>/history.jsonl` with the keys `timestamp`, `target`, `hostname`,
+`port`, `scheme`, `posture_score`, `grade`, `total_findings`, `high`,
+`medium`, `low`, `info`, `duration_seconds`, `run_dir` and `format`. The
+schema is additive, so existing readers keep working.
+
+Add `--trend` to `batch` to compare each target with its most recent previous
+entry for the same target string; the summary `trend` object has
+`previous_score`, `previous_grade`, `previous_timestamp`, `previous_findings`,
+`current_score`, `current_grade`, `delta` and `direction`
+(`improved`/`worsened`/`unchanged`/`unknown`).
+
 ## Deterministic Replay (M4)
 
 Record every HTTP request/response to a fixtures directory, then replay scans

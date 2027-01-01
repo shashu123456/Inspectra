@@ -338,12 +338,148 @@ def build_parser() -> argparse.ArgumentParser:
         help="Accept self-signed / untrusted TLS certificates (lab only). "
         "Do not use against production targets.",
     )
+
+    batch = subparsers.add_parser(
+        "batch",
+        help="Scan several targets from a file, one at a time, with a JSON summary.",
+        epilog=(
+            "Examples:\n"
+            "  inspectra batch targets.txt --yes --skip-ports\n"
+            "  inspectra batch targets.txt --yes --skip-ports --format json --trend\n"
+            "  inspectra batch targets.txt --yes --allow-private --authorized --fail-on high\n"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    batch.add_argument(
+        "targets_file",
+        help="PATH text file with one target per line. Blank lines and lines "
+        "starting with # are ignored. Duplicates are removed; the limit is 100 targets.",
+    )
+
+    batch_output = batch.add_argument_group("OUTPUT")
+    batch_output.add_argument(
+        "--output-dir",
+        default=DEFAULT_OUTPUT_DIR,
+        help=f"DIR base directory for batch reports and history.jsonl (default: "
+        f"{DEFAULT_OUTPUT_DIR}/). Each target gets runs/<batch>/<target>/report.*.",
+    )
+    batch_output.add_argument(
+        "--summary",
+        metavar="PATH",
+        help="PATH where the JSON batch summary is written (default: "
+        "<output-dir>/batch-summary.json).",
+    )
+    batch_output.add_argument(
+        "--format",
+        dest="report_format",
+        default="html",
+        help="FORMAT html | json | markdown | sarif (comma-separated lists are "
+        "allowed; JSON is always written per target, default: html).",
+    )
+    batch_output.add_argument(
+        "--trend",
+        action="store_true",
+        help="Compare each target with its most recent entry in history.jsonl "
+        "and include the posture change in the summary and terminal output.",
+    )
+    batch_output.add_argument(
+        "--compliance",
+        choices=["asvs", "cis"],
+        default=None,
+        help="FRAMEWORK add an indicative compliance mapping section to each report.",
+    )
+    batch_output.add_argument(
+        "--quiet",
+        action="store_true",
+        help="Print only the final batch summary line.",
+    )
+
+    batch_run = batch.add_argument_group("WHAT TO RUN")
+    batch_run.add_argument("--ports", help="PORTS comma-separated port list for Nmap.")
+    batch_run.add_argument(
+        "--top-ports",
+        type=int,
+        default=1000,
+        help="N scan the N most common ports with Nmap (default: 1000).",
+    )
+    batch_run.add_argument(
+        "--skip-ports",
+        action="store_true",
+        help="Skip Nmap port discovery entirely.",
+    )
+    batch_run.add_argument(
+        "--directories",
+        action="store_true",
+        help="Opt-in rate-limited common-path probing for every target.",
+    )
+    batch_run.add_argument(
+        "--directory-wordlist",
+        help="PATH custom wordlist for --directories.",
+    )
+    batch_run.add_argument(
+        "--concurrency",
+        dest="concurrency",
+        type=int,
+        default=4,
+        help="N max concurrent checks per target (default: 4).",
+    )
+    batch_run.add_argument(
+        "--delay",
+        dest="delay",
+        type=float,
+        default=0.2,
+        help="SECONDS delay between per-host requests (default: 0.2). Targets "
+        "are scanned one after another, never in parallel.",
+    )
+
+    batch_safety = batch.add_argument_group("SAFETY")
+    batch_safety.add_argument(
+        "--yes",
+        action="store_true",
+        help="Accept the authorization agreement without prompting.",
+    )
+    batch_safety.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Enable debug logging to inspectra-batch.log inside the output dir.",
+    )
+    batch_safety.add_argument(
+        "--fail-on",
+        dest="fail_on",
+        default="high",
+        choices=["none", "low", "medium", "high"],
+        help="LEVEL exit non-zero when any scanned target has a finding at or "
+        "above this severity (default: high).",
+    )
+    batch_safety.add_argument(
+        "--allow-private",
+        action="store_true",
+        help="Allow private/loopback targets (requires --authorized); applies to "
+        "every target in the file.",
+    )
+    batch_safety.add_argument(
+        "--authorized",
+        action="store_true",
+        help="Required with --allow-private; confirms explicit authorization.",
+    )
+    batch_safety.add_argument(
+        "--no-redact",
+        action="store_true",
+        help="Disable secret redaction in evidence (debug only).",
+    )
+    batch_safety.add_argument(
+        "--allow-insecure",
+        action="store_true",
+        help="Accept self-signed / untrusted TLS certificates (lab only).",
+    )
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     """CLI entry point. Returns the process exit code."""
     args = build_parser().parse_args(argv)
+    if args.command == "batch":
+        return _batch_command(args)
     if args.command != "scan":
         return 2
 
@@ -579,6 +715,99 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
 
 
+def _batch_command(args: argparse.Namespace) -> int:
+    """Run the batch subcommand: sequential per-target scans plus a JSON summary."""
+    formats = [f.strip().lower() for f in args.report_format.split(",") if f.strip()]
+    valid_formats = {"markdown", "html", "json", "sarif"}
+    for fmt in formats:
+        if fmt not in valid_formats:
+            build_parser().error(f"Invalid format {fmt!r}; choose from {sorted(valid_formats)}.")
+    if not formats:
+        formats = ["html"]
+
+    if not _confirm_authorization(args.yes):
+        console.print("[yellow]Batch cancelled: authorization not confirmed.[/]")
+        return 2
+
+    from inspectra.batch import parse_targets_file, run_batch
+    from inspectra.models import ScanOptions
+
+    try:
+        target_lines = parse_targets_file(Path(args.targets_file))
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+
+    if args.no_redact:
+        print("Warning: redaction disabled - evidence may contain secrets.", file=sys.stderr)
+
+    output_dir = Path(args.output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    _setup_logging(args.verbose, output_dir / "inspectra-batch.log")
+    summary_path = Path(args.summary) if args.summary else output_dir / "batch-summary.json"
+
+    options = ScanOptions(
+        output_dir=args.output_dir,
+        report_format=args.report_format,
+        ports=args.ports,
+        top_ports=args.top_ports,
+        skip_ports=args.skip_ports,
+        directories=args.directories,
+        directory_wordlist=args.directory_wordlist,
+        fail_on=args.fail_on,
+        allow_private=args.allow_private,
+        authorized=args.authorized,
+        no_redact=args.no_redact,
+        concurrency=args.concurrency,
+        delay=args.delay,
+        quiet=args.quiet,
+        allow_insecure=args.allow_insecure,
+        compliance=args.compliance,
+    )
+
+    def _progress(index: int, total: int, entry: dict[str, Any]) -> None:
+        if args.quiet:
+            return
+        status = entry["status"]
+        if status != "ok":
+            detail = entry.get("error") or ""
+            print(f"[{index}/{total}] {entry['target']} - {status} - {detail}".rstrip())
+            return
+        counts = entry["findings"]
+        score = entry["posture_score"] if entry["posture_score"] is not None else 0.0
+        print(
+            f"[{index}/{total}] {entry['target']} - ok - {score:.1f}/100 {entry['grade']} - "
+            f"{entry['total_findings']} findings ({counts['high']} high, "
+            f"{counts['medium']} medium, {counts['low']} low, {counts['info']} info) - "
+            f"{entry['duration_seconds']:.1f}s"
+        )
+        trend = entry.get("trend")
+        if trend:
+            delta = trend.get("delta")
+            delta_text = f"{delta:+.1f}" if isinstance(delta, int | float) else "n/a"
+            print(
+                f"    Trend: {trend.get('previous_score')} -> {trend.get('current_score')} "
+                f"({trend.get('direction')}, {delta_text})"
+            )
+
+    summary = run_batch(
+        target_lines,
+        options,
+        output_dir,
+        summary_path=summary_path,
+        formats=formats,
+        trend=args.trend,
+        targets_file=str(args.targets_file),
+        on_result=_progress,
+    )
+    print(
+        f"Batch complete: {summary['ok']} scanned, {summary['blocked']} blocked, "
+        f"{summary['invalid']} invalid, {summary['error']} error - "
+        f"summary: {summary_path.resolve()}"
+    )
+    return int(summary["exit_code"])
+
+
 def _confirm_authorization(yes: bool) -> bool:
     """Show the authorization gate on first use; ``--yes`` skips it."""
     if yes or _consent_on_file():
@@ -811,25 +1040,6 @@ def _append_history(
     report_format: str,
 ) -> None:
     """Append a history entry to output_dir/history.jsonl."""
-    import json as _json
+    from inspectra.history import append_history, history_entry
 
-    entry = {
-        "timestamp": result.metadata.started_at.isoformat(),
-        "target": target.input,
-        "hostname": target.hostname,
-        "port": target.port,
-        "scheme": target.scheme,
-        "posture_score": result.posture_score,
-        "grade": result.grade,
-        "total_findings": result.total_findings,
-        "high": result.count_by_severity(Severity.HIGH),
-        "medium": result.count_by_severity(Severity.MEDIUM),
-        "low": result.count_by_severity(Severity.LOW),
-        "info": result.count_by_severity(Severity.INFO),
-        "duration_seconds": result.metadata.duration_seconds,
-        "run_dir": str(latest_dir.resolve()),
-        "format": report_format,
-    }
-    history_path = output_dir / "history.jsonl"
-    with history_path.open("a", encoding="utf-8") as fh:
-        fh.write(_json.dumps(entry) + "\n")
+    append_history(output_dir, history_entry(target, result, report_format, latest_dir))

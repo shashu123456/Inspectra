@@ -1,13 +1,13 @@
 {
   "schema_version": "1.1",
   "tool": "inspectra",
-  "version": "2.10.0",
-  "target": "http://127.0.0.1:35282",
-  "started_at": "2027-01-01T18:12:18.557806+00:00",
-  "started_at_ist": "2027-01-01 23:42:18 IST",
+  "version": "2.12.0",
+  "target": "http://127.0.0.1:5048",
+  "started_at": "2027-01-01T18:46:22.718747+00:00",
+  "started_at_ist": "2027-01-02 00:16:22 IST",
   "timezone_display": "Asia/Kolkata (UTC+05:30)",
-  "finished_at": "2027-01-01T18:12:21.062463+00:00",
-  "duration_seconds": 2.504657,
+  "finished_at": "2027-01-01T18:46:24.985053+00:00",
+  "duration_seconds": 2.266306,
   "posture_score": 0.0,
   "grade": "F",
   "checks_run": 12,
@@ -42,7 +42,7 @@
       ],
       "recommendation": "Add the Secure attribute so the cookie is only sent over HTTPS.",
       "location": "/",
-      "fingerprint": "77f248504e33795a69420de17c07765a75a57a09c853e19e1e0279b9a0ee9d0a",
+      "fingerprint": "d25add2a3aac4d564ddc1034b9a9c97f5def16ec16baa0dae0ba05fd762b6f86",
       "evidence_hash": "922dc79ae221d719"
     },
     {
@@ -58,7 +58,7 @@
       ],
       "recommendation": "Add the HttpOnly attribute so client-side scripts cannot read the cookie.",
       "location": "/",
-      "fingerprint": "a5536eb8a11ec8a7ed815c60dce0d2d157fed2538d2cf6680c5ab0d9aeeb899b",
+      "fingerprint": "fd052fa48ee805407c8fd118a2e3891cdbcf60679671161735ad0ec6585d83e4",
       "evidence_hash": "08d6d0cb4b6e9215"
     },
     {
@@ -74,7 +74,7 @@
       ],
       "recommendation": "Set Strict-Transport-Security: max-age=31536000; includeSubDomains on every HTTPS response.",
       "location": null,
-      "fingerprint": "461490b0deeb9359b5a2c8dfeed910fac2a20a5a29a6c9de7b9299152c20285f",
+      "fingerprint": "f1aa025f716afdd537b708c512f2458f7939682038c1177b0753ca7871df664e",
       "evidence_hash": "15361958abb846bb"
     },
     {
@@ -90,7 +90,7 @@
       ],
       "recommendation": "Add a Content-Security-Policy header with explicit source allowlists (start with default-src 'self' and tighten over time).",
       "location": null,
-      "fingerprint": "6646f80b6224ab70e2ad218002a012ef1cc7ea5e880dd1afa29d6c55be373ee4",
+      "fingerprint": "4aed2505572ee7c857048c9a7b015e342e3c9c3ddc1c747a65e14d1b15c472c2",
       "evidence_hash": "2cf97371f5d7988e"
     },
     {
@@ -106,7 +106,7 @@
       ],
       "recommendation": "Set X-Frame-Options: DENY (or SAMEORIGIN if framing by same-origin pages is required).",
       "location": null,
-      "fingerprint": "a903f8a996d5a46634f8b93e29824c006930f1968ec80a3779362e2d85688da5",
+      "fingerprint": "781d499382be33489704fd02154896e207b0fa1480aa7b371c12d02cd709c88e",
       "evidence_hash": "2cd9779314881e45"
     },
     {
@@ -115,15 +115,15 @@
       "category": "tls",
       "severity": "medium",
       "confidence": "high",
-      "description": "Could not establish a TLS connection to 127.0.0.1:35282: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1006)",
+      "description": "Could not establish a TLS connection to 127.0.0.1:5048: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1006)",
       "why_it_matters": "Without HTTPS, all traffic \u2014 including credentials \u2014 is transmitted in plaintext.",
       "evidence": [
-        "TLS handshake to 127.0.0.1:35282 failed"
+        "TLS handshake to 127.0.0.1:5048 failed"
       ],
       "recommendation": "Enable TLS on the server and redirect HTTP traffic to HTTPS.",
       "location": null,
-      "fingerprint": "e8c8aa0a5d93ef856537aa6b6a6ccb09d8dbaaf7169468e09abdf4745ef27390",
-      "evidence_hash": "cbdd4fae844cd2b3"
+      "fingerprint": "67292d1d512d875250666a5f18f7b1fad412184053e4096656b16d951119679e",
+      "evidence_hash": "790d84ce63fff3d0"
     },
     {
       "rule_id": "CKI-003",
@@ -138,7 +138,7 @@
       ],
       "recommendation": "Set SameSite=Lax or Strict (or add Secure when SameSite=None is required).",
       "location": "/",
-      "fingerprint": "fdaf9b66d5987fd7c659c907dd5718a17c9b619b1d33047387a1b073b7f3adff",
+      "fingerprint": "6e2e9ed78d478b45253d64e1f03ebf1421e71d844c0632b3edd7810d9a02180c",
       "evidence_hash": "085736e283bd3cc0"
     },
     {
@@ -154,7 +154,7 @@
       ],
       "recommendation": "Set X-Content-Type-Options: nosniff on all responses.",
       "location": null,
-      "fingerprint": "04b94b8bfac2fa2c6c51e6fb18fbd989653b1b188bafadfdf3c95e55747e78d4",
+      "fingerprint": "51e92fdf0c11b6ff0e8f4ca0d0f3767ef7c5f5f7598814516afd579f28f6ccb7",
       "evidence_hash": "d8417ceba33aa97e"
     },
     {
@@ -170,7 +170,7 @@
       ],
       "recommendation": "Set Referrer-Policy: strict-origin-when-cross-origin (or no-referrer for highly sensitive applications).",
       "location": null,
-      "fingerprint": "ba473d89e74dc1fd0d0ef4ddfc9ba63ba3dd42cb074501cee3ccf298a0362fe4",
+      "fingerprint": "5dac2b808da77601f6499e3adc6d381e7c80f0caf57d04babcc49ef41a5f6dec",
       "evidence_hash": "2cfb929fabf2aa40"
     },
     {
@@ -186,7 +186,7 @@
       ],
       "recommendation": "Set Permissions-Policy with a restrictive default, e.g. Permissions-Policy: camera=(), microphone=(), geolocation=().",
       "location": null,
-      "fingerprint": "ff3abd71e081f0be88ca6bc314255406bf8775da7d6115f236ca502f39a91ec9",
+      "fingerprint": "9d053f950452f86b8fa70f6f43c979ce72a37c02dae0151c216ba3cb025eacf1",
       "evidence_hash": "b69d2faccfb0cb3b"
     },
     {
@@ -202,7 +202,7 @@
       ],
       "recommendation": "Set Cross-Origin-Resource-Policy: same-origin unless cross-origin embedding is explicitly required.",
       "location": null,
-      "fingerprint": "b23eed8570199ef403e35ca477488bcf68685c2872eab8164acc6a00ef6f7003",
+      "fingerprint": "c89326d21d40481cc04cbb0f208ee797928ad408bc696c016e747aacf533e5cd",
       "evidence_hash": "3fcecac8e9d38e6a"
     },
     {
@@ -219,7 +219,7 @@
       ],
       "recommendation": "Keep all identified components patched and disable version disclosure where possible.",
       "location": null,
-      "fingerprint": "78ae86d394ad38c183421b70fc8b8d24e27b42e3523cdb94e182077cd47491f2",
+      "fingerprint": "5d3370b106fe1a8aaa03bff8c727d56d15a29eb04ab9fe5f1c7194e4faad77b9",
       "evidence_hash": "b40dfe461ac83edb"
     },
     {
@@ -235,7 +235,7 @@
       ],
       "recommendation": "Remove the 'Server' response header (or disable the framework option that adds it) to reduce information disclosure.",
       "location": null,
-      "fingerprint": "48a5da801d70e8efc525c273f397f1f706806af52e10cde65a4e94cfe718bd84",
+      "fingerprint": "4ac3e74f01611078655864d2f01e3c28f8350d49944333be97d99de67cb983e5",
       "evidence_hash": "c10508b607f3fa1c"
     },
     {
@@ -252,7 +252,7 @@
       ],
       "recommendation": "Review the disallowed paths: sensitive content should be protected by authentication, not just robots.txt.",
       "location": null,
-      "fingerprint": "9c170471256287403e3d2648a485a0facd750418812146b3dcd2d0915aecddc8",
+      "fingerprint": "2002ed0fae2f9556ab780152e44b8dd1b1dbfe542ed48dfeddb286464aed6414",
       "evidence_hash": "9b9666c429831760"
     },
     {
@@ -268,7 +268,7 @@
       ],
       "recommendation": "Confirm the sitemap does not list sensitive or unpublished URLs.",
       "location": null,
-      "fingerprint": "258f671f4272c6a1ed9d661746a4c2b6b62bd1331513f54ec2c9359c0ed5ff9c",
+      "fingerprint": "26fedde937c97e30b6f96df96c75cf9f55e48ab32ec6006c1dc9678ca12bcc32",
       "evidence_hash": "2011e91a432176f6"
     },
     {
@@ -284,7 +284,7 @@
       ],
       "recommendation": "Remove the 'X-Powered-By' response header (or disable the framework option that adds it) to reduce information disclosure.",
       "location": null,
-      "fingerprint": "feca08c41e90ee55649beb9f309981460a62bc3490231e480b39916162139705",
+      "fingerprint": "706fdb263c9eb0a42cb053382c799027750263249ea2fd006340e0178b56be09",
       "evidence_hash": "5654a4be9bf82297"
     },
     {
@@ -300,11 +300,11 @@
       ],
       "recommendation": "Publish /.well-known/security.txt with a Contact field and a future Expires date (RFC 9116), or confirm a different disclosure process.",
       "location": "/.well-known/security.txt",
-      "fingerprint": "88fd86b5ade7c49dbd859d1b76db5d45a82e911725563cb92fae37622050f628",
+      "fingerprint": "16f9b6faef1ffe65e02127cf0e33038db3f87880bd5d992f25068169013b1877",
       "evidence_hash": "b7aed79052922a83"
     }
   ],
-  "run_path": "C:\\Users\\kavitha\\AppData\\Local\\Temp\\tmp1y76nl_p\\out\\runs\\20270101-234221_http_127.0.0.1_35282",
+  "run_path": "C:\\Users\\kavitha\\AppData\\Local\\Temp\\tmp40d0m6j4\\out\\runs\\20270102-001624_http_127.0.0.1_5048",
   "scope": {
     "scope": "private-allowed"
   }

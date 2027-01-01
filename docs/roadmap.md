@@ -21,24 +21,27 @@
 | 2.8.0 | ✅ Released | Cookie prefix rules (`CKI-005`, `CKI-006`) |
 | 2.9.0 | ✅ Released | RFC 9116 security.txt inspection (`SEC-001`..`SEC-005`) |
 | 2.10.0 | ✅ Released | Indicative compliance mapping (`--compliance asvs|cis`) |
+| 2.11.0 | ✅ Released | Accuracy benchmark expansion: 10 measured lab targets (`target13`, `target14`), audited ground truth, presentation refresh |
+| 2.12.0 | ✅ Released | Multi-target batch mode (`inspectra batch targets.txt`) with JSON summary and posture trend from `history.jsonl`; supply-chain hardening, integration recipes and technical posts |
 
 ## Version 3 — Next (candidates, prioritized)
 
-1. **Async engine** — migrate network I/O to `asyncio` +
-   `httpx.AsyncClient` for faster scans. Trade-off: complexity.
-   Trigger: when scan duration becomes a complaint.
+1. **Async engine** — deferred after review: a local 12-check fixture scan
+   takes about 2.5 s and rate limits dominate. Trigger: timing data showing
+   the thread pool is a real bottleneck.
 2. **Plugin system** — third-party checks via package entry points
-   (`inspectra.checks`), with an API-stability policy and documentation.
-3. **More checks** — CORS misconfiguration, HSTS preload eligibility,
-   `security.txt`. (Cookie attribute audit shipped in 2.4.0:
-   `CKI-001`..`CKI-004`; CSP analysis shipped in 2.5.0:
-   `CSP-001`..`CSP-005`.)
+   (`inspectra.checks`), deferred until the check API is stable; `--rules-dir`
+   is the supported extension point today.
+3. **More checks** — CORS, HSTS preload eligibility, security.txt, cookie
+   prefixes and CSP analysis have all shipped (2.4.0–2.9.0). Next candidates
+   are listed in the parking lot.
 4. **Passive subdomain enumeration** — certificate-transparency lookups
    (crt.sh); no brute force, no DNS enumeration.
 5. **Web dashboard** — read-only viewer for report JSON files and a
    posture-score trend line across runs. The `report.json` schema is
    already the stable API this needs.
-6. **Distribution** — Docker image, GitHub Action, PDF export.
+6. **Distribution** — Docker image and composite GitHub Action shipped;
+   Marketplace listing and PDF export remain.
 7. **Knowledge-base growth** — larger opt-in wordlists, expanded
    fingerprint signatures, a changelog process for `data/` files.
 
@@ -49,10 +52,9 @@
    explicit opt-in). The finding contract makes this a rendering layer.
 2. **CVE mapping** — map fingerprinted versions to known CVEs via
    NVD/OSV. Needs a false-positive strategy and a data-freshness process.
-3. **Multi-target orchestration** — batch scans, run-to-run diffing, trend
-   dashboards.
-4. **Compliance mapping** — optional report sections mapping findings to
-   CIS / OWASP ASVS controls.
+3. **Multi-target orchestration** — batch scans and `history.jsonl` posture
+   trend shipped in 2.12.0; dashboards and run-to-run diffing remain.
+4. **Compliance mapping** — shipped in 2.10.0 (`--compliance asvs|cis`).
 5. **Team features** — baseline policies ("this header must never
    regress"), CI gates on posture score, report aggregation.
 

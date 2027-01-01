@@ -66,8 +66,7 @@ Top fixes:
 ...
 ```
 
-Example output from a real scan of the local fixture server (v2.11.0, 12
-checks). Cookie values are never shown: findings name the cookie and the
+Example output from a real scan of the local fixture server (12 checks). Cookie values are never shown: findings name the cookie and the
 missing attribute only.
 
 Every finding carries a rule ID, severity, confidence, evidence, why it matters, a recommendation, a fingerprint and a SHA-256 `evidence_hash`. See the [sample JSON report](https://github.com/shashu123456/Inspectra/blob/main/docs/reports/target1.json).
@@ -126,8 +125,8 @@ Full detail: [docs/architecture.md](https://github.com/shashu123456/Inspectra/bl
 | In-scope recall | **61/61 (100%)** across 10 measured lab targets |
 | Precision | **100%** — 0 unexplained false positives; 21 justified absences documented |
 | Determinism | Identical findings across 3 runs per target |
-| Test suite | **284 tests passed, 91% coverage** |
-| Current release | `inspectra-cli` v2.11.0 |
+| Test suite | **295 tests passed, 91% coverage** |
+| Current release | `inspectra-cli` v2.12.0 |
 
 Four additional lab targets are present but **not measured on this platform** (TLS handshake and path fixtures are unreliable on Windows). Nothing is claimed for them. See [docs/accuracy.md](https://github.com/shashu123456/Inspectra/blob/main/docs/accuracy.md) and the full [results page](https://github.com/shashu123456/Inspectra/blob/main/docs/RESULTS.md).
 
@@ -161,28 +160,60 @@ not a certification. Default output is unchanged without the flag.
     sarif_file: inspectra.sarif
 ```
 
+More recipes (GitLab CI, Jenkins, pre-commit, Docker, batch jobs):
+[docs/integrations.md](https://github.com/shashu123456/Inspectra/blob/main/docs/integrations.md).
+
 ### Use as a GitHub Action
 
 Inspectra is also available as a composite GitHub Action for scanning in CI
 and uploading results to GitHub Code Scanning:
 
+The job needs `permissions: contents: read` and `security-events: write`.
+
 ```yaml
-- uses: shashu123456/Inspectra@main
-  with:
-    target: https://example.com
-    fail-on: high
-    format: sarif
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@v4
+  - uses: shashu123456/Inspectra@v2.12.0
+    with:
+      target: https://example.com
+      fail-on: high
 ```
 
-**Publishing to the GitHub Actions Marketplace:**
+Inputs: `target` (required), `fail-on`, `baseline`, `rules-dir`,
+`allow-insecure`. The action scans with `--directories`, writes SARIF and
+uploads it to GitHub Code Scanning.
 
-1. Ensure `action.yml` is at the repo root with `name`, `description`, `inputs`, `branding`, and `runs` defined.
-2. Tag a release: `git tag v2.x.x && git push origin v2.x.x`
-3. Create a GitHub Release from the tag.
-4. In the release flow, the action is automatically published to the
-   [GitHub Actions Marketplace](https://github.com/marketplace) when the
-   release is published (or publish manually via the Marketplace dashboard).
-5. Users reference it as `shashu123456/Inspectra@v2.x.x` in their workflows.
+**Publishing to the GitHub Actions Marketplace (manual step):**
+
+1. `action.yml` is at the repository root with `name`, `description`, inputs,
+   `branding` and `runs` defined, and `v2.12.0` is a published GitHub Release.
+2. To list the action on the Marketplace, open the `v2.12.0` release, choose
+   **Edit**, tick **Publish this Action to the GitHub Marketplace**, accept the
+   Marketplace Developer Agreement and save. This requires the repository
+   owner's GitHub UI session; it has not been done by automation.
+3. Users reference the action by tag, for example
+   `shashu123456/Inspectra@v2.12.0`.
+
+## Batch mode
+
+```bash
+inspectra batch targets.txt --yes --skip-ports --format html --trend
+```
+
+`targets.txt` lists one target per line; blank lines and lines starting with `#`
+are ignored (maximum 100 unique targets). Each target goes through the same
+consent gate and SSRF guard as a single scan, targets run sequentially (never
+in parallel), and each target's reports are written under
+`inspectra-report/batch/<timestamp>/<target>/`. `--summary PATH` writes a JSON
+summary (default `inspectra-report/batch-summary.json`). `--trend` compares
+each target with its previous entry in `inspectra-report/history.jsonl` and
+reports the posture change. Invalid or blocked targets are listed with status
+`invalid` or `blocked` and are never scanned; the exit code is 2 when any
+target was invalid, blocked or failed. See
+[docs/usage.md](https://github.com/shashu123456/Inspectra/blob/main/docs/usage.md#batch-mode-multi-target).
 
 ## Baselines
 
@@ -203,9 +234,25 @@ Fail the run when new findings appear; unchanged findings stay quiet.
 
 Out of scope: exploitation, credential cracking, vulnerability chaining, authentication bypass and unauthorized targets. See [THREAT_MODEL.md](https://github.com/shashu123456/Inspectra/blob/main/THREAT_MODEL.md).
 
+## Supply chain
+
+- Third-party GitHub Actions are pinned to commit SHAs in all workflows;
+  Dependabot tracks pip, Docker and Actions updates weekly.
+- CodeQL for Python runs on pushes, pull requests and a weekly schedule;
+  OpenSSF Scorecard runs on `main` and publishes SARIF to code scanning.
+- Release publishing uses PyPI trusted publishing (OIDC, no stored token) and
+  each workflow declares least-privilege permissions. Secret scanning push
+  protection, Dependabot alerts/security updates and branch protection (CI
+  checks `test (3.11)` and `test (3.12)` required on `main`) are enabled.
+  Details: [SECURITY.md](https://github.com/shashu123456/Inspectra/blob/main/SECURITY.md).
+
 ## Proof
 
 - [Results and sample output](https://github.com/shashu123456/Inspectra/blob/main/docs/RESULTS.md)
+- [Integrations and distribution recipes](https://github.com/shashu123456/Inspectra/blob/main/docs/integrations.md)
+- [Engineering notes (3 posts)](https://github.com/shashu123456/Inspectra/tree/main/docs/posts)
+- [Writing on the project site](https://shashu123456.github.io/Inspectra/posts/index.html)
+- [Verified resume and LinkedIn material](https://github.com/shashu123456/Inspectra/blob/main/docs/career.md)
 - [Accuracy benchmark](https://github.com/shashu123456/Inspectra/blob/main/docs/accuracy.md)
 - [Evidence log](https://github.com/shashu123456/Inspectra/blob/main/docs/EVIDENCE.md)
 - [Live sample report](https://shashu123456.github.io/Inspectra/)

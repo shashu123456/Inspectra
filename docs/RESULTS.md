@@ -36,11 +36,11 @@ The full 12-target live timed run could **not** be completed in the sandbox, so 
 
 ## Test suite
 
-Verified locally on 2027-01-01 (v2.11.0):
+Verified locally on 2027-01-01 (v2.12.0):
 
 ```text
-284 tests collected, 284 passed (exit 0) in 252.30s
-TOTAL    2271 statements    211 missed    91%
+295 tests collected, 295 passed (exit 0) in 248.99s
+TOTAL    2506 statements    228 missed    91%
 ruff check .                  exit 0
 ruff format --check .         exit 0
 mypy src                      exit 0
@@ -65,7 +65,7 @@ Full report: [target1.json](reports/target1.json). Rendered HTML: [target1.html]
 
 ## Sample CLI output
 
-Real output from v2.11.0 against the local fixture server with a cookie finding:
+Real output against the local fixture server with a cookie finding:
 
 ```text
 Scan complete - 127.0.0.1
@@ -111,8 +111,8 @@ INFO    SEC-001   security.txt not found                      /.well-known/secur
 
 ## Release and CI
 
-- PyPI: [`inspectra-cli` v2.11.0](https://pypi.org/project/inspectra-cli/)
-- GitHub Releases: v2.4.0 through v2.11.0, each with the CHANGELOG notes and PyPI wheel and sdist assets
+- PyPI: [`inspectra-cli` v2.12.0](https://pypi.org/project/inspectra-cli/)
+- GitHub Releases: v2.4.0 through v2.12.0, each with the CHANGELOG notes and PyPI wheel and sdist assets
 - CI: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 - Workflow runs (success): CI `53176144536` (main, replay test fix), CI `53175610873` (v2.10.0), Docker `53175642590`, Release/PyPI `53175642625`
 - Clean venv check: `pip install inspectra-cli==2.10.0` then `inspectra --version` prints `inspectra 2.10.0`; a 12-check fixture scan emitted CKI, CSP, HST, COR and SEC rules without printing any cookie value

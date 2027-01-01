@@ -55,10 +55,15 @@ Checks run with bounded concurrency and per-host politeness. A missing Nmap bina
 
 Baselines are compared at this stage: `--save-baseline` writes a snapshot; `--baseline` emits only new findings.
 
+## Batch mode and posture history
+
+`batch.py` runs targets sequentially from a file. Each target goes through the same normalize and SSRF guard as a single scan; invalid or blocked targets are recorded in the summary and never scanned. Per-target reports are written under `<output-dir>/batch/<timestamp>/<NN_target>/`, and `history.py` appends one `history.jsonl` entry per scanned target (the same schema as single scans). With `--trend`, the previous entry for the same target string is compared before the new entry is appended, and the delta, direction and scores are added to the summary.
+
 ## Extension points
 
 - Custom checks via `checks/loader.py`
 - Replay fixtures via `replay.py`
+- Batch scans and posture trend via `batch.py` and `history.py`
 - Pre-commit hook via `precommit.py`
 
 See [results](RESULTS.md), [accuracy](accuracy.md) and the [pipeline diagram](../assets/architecture.svg).

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inspectra — Engineering notes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Inspectra engineering notes: passive-only architecture and SSRF guard, deterministic findings and replay, cookie/CSP/security.txt checks.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<main>
+<section class="hero">
+  <p class="eyebrow">Writing · Engineering notes</p>
+  <h1>How Inspectra is built.</h1>
+  <p class="lead">Three short notes on the safety model, deterministic reports and the passive checks added in v2.4.0–v2.12.0.</p>
+  <div class="actions">
+    <a class="btn primary" href="../report.html">View live sample report</a>
+    <a class="btn" href="../index.html">Back to the project</a>
+  </div>
+</section>
+
+<section>
+  <ul>
+    <li>
+      <a href="https://github.com/shashu123456/Inspectra/blob/main/docs/posts/01-passive-scanner-ssrf-guard.md"><strong>How I built a passive-only security scanner that cannot be turned into an SSRF cannon</strong></a>
+      — GET-only checks, single DNS resolution with IP pinning, private-range denial, consent gate and cookie-value redaction.
+      <a href="01-passive-scanner-ssrf-guard.md">Local copy (Markdown)</a>
+    </li>
+    <li>
+      <a href="https://github.com/shashu123456/Inspectra/blob/main/docs/posts/02-deterministic-findings-replay-baselines.md"><strong>Deterministic findings: evidence hashes, replay fixtures and baseline diffing</strong></a>
+      — stable rule IDs, SHA-256 evidence hashes, offline replay, baseline diffing and SARIF partial fingerprints.
+      <a href="02-deterministic-findings-replay-baselines.md">Local copy (Markdown)</a>
+    </li>
+    <li>
+      <a href="https://github.com/shashu123456/Inspectra/blob/main/docs/posts/03-cookie-csp-security-txt-checks.md"><strong>Cookie flags, CSP and security.txt: passive checks that find real gaps</strong></a>
+      — CKI-001–006 without reading cookie values, CSP-001–005, HSTS, CORS and RFC 9116 security.txt.
+      <a href="03-cookie-csp-security-txt-checks.md">Local copy (Markdown)</a>
+    </li>
+  </ul>
+  <p class="note">All numbers in the posts are verified against Inspectra v2.12.0: 295 tests at 91% coverage, 12 checks, 55 rules, and 61/61 in-scope recall with 100% precision on 10 measured lab targets. <a href="https://github.com/shashu123456/Inspectra/blob/main/docs/RESULTS.md">Full results</a>.</p>
+</section>
+</main>
+
+<footer>
+  <p>Passive assessment only. Do not scan systems you do not own or are not explicitly authorized to test. MIT licensed.</p>
+</footer>
+</body>
+</html>

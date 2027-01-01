@@ -14,7 +14,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/tmp/insp_releases")
-VERSIONS = ["2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0"]
 PYPI = "https://pypi.org/pypi/inspectra-cli/{version}/json"
 
 
@@ -28,8 +27,9 @@ def changelog_section(text: str, version: str) -> str:
 
 def main() -> int:
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    versions = re.findall(r"^## \[([0-9.]+)\]", changelog, re.MULTILINE)
     OUT.mkdir(parents=True, exist_ok=True)
-    for version in VERSIONS:
+    for version in sorted(versions, key=lambda v: tuple(int(p) for p in v.split("."))):
         folder = OUT / f"v{version}"
         folder.mkdir(parents=True, exist_ok=True)
         section = changelog_section(changelog, version)

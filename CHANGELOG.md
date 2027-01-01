@@ -4,6 +4,40 @@ All notable changes to Inspectra are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [2.12.0] - 2027-01-01
+
+### Added
+
+- **Batch mode (`inspectra batch TARGETS_FILE`):** scan several targets sequentially from a text file (one target per line; blank lines and lines starting with `#` are ignored; duplicates are removed; the limit is 100 targets). Every target goes through the same normalize + consent + SSRF guard as `scan`; invalid or blocked targets are listed in the summary and never scanned. Per-target reports are written to `<output-dir>/batch/<timestamp>/<NN_target>/report.*` (JSON always, plus `html`, `markdown` or `sarif` on request), and `--compliance asvs|cis` applies to each report.
+- **JSON batch summary:** `--summary PATH` (default `<output-dir>/batch-summary.json`) with `schema_version` 1.0, counts (`ok`, `blocked`, `invalid`, `error`), per-target status, posture score, grade, findings by severity, `checks_run`, duration, error and report directory.
+- **Posture trend:** `--trend` compares each target with its previous entry in `history.jsonl` and adds `previous_score`, `current_score`, `delta` and `direction` to the summary and terminal output.
+- **History helpers (`history.py`):** shared `history_entry`, `append_history`, `read_history`, `previous_entry` and `posture_trend`; existing `history.jsonl` entries keep the same keys and values.
+- **Tests (`tests/test_batch.py`, 11 tests):** targets-file parsing (comments, blanks, duplicates, missing/empty/limit), history roundtrip with malformed lines ignored, trend directions, parser defaults, CLI end-to-end scan with summary and reports, `--trend`, blocked/invalid handling, missing file, declined consent and sequential order.
+
+### Changed
+
+- CLI scan history writing now delegates to `history.py`.
+- README, `docs/usage.md`, `docs/architecture.md`, `docs/RESULTS.md` and `docs/EVIDENCE.md` document batch mode and posture trend.
+
+### Supply chain and repository hardening
+
+- **Dependabot:** `.github/dependabot.yml` covers pip, Docker and GitHub Actions weekly.
+- **CodeQL:** `.github/workflows/codeql.yml` analyzes Python on pushes, pull requests and a weekly schedule with least-privilege permissions.
+- **OpenSSF Scorecard:** `.github/workflows/scorecard.yml` publishes results for the public repository and uploads SARIF to code scanning.
+- **Pinned actions:** every third-party GitHub Action in CI, Release, Docker, Pages, CodeQL, Scorecard and `action.yml` is pinned to a full commit SHA with a version comment.
+- **Least privilege:** workflows declare top-level `permissions: contents: read`; write scopes are granted only per job. `release.yml` keeps PyPI trusted publishing (`id-token: write`) with no stored token.
+- **Repository settings (applied through the GitHub API and verified):** Dependabot security updates enabled, Dependabot alerts enabled, branch protection on `main` requiring `test (3.11)` and `test (3.12)` with admin bypass allowed and force pushes/deletions disabled. Secret scanning and push protection were already enabled. Non-provider patterns and validity checks stayed disabled through the API and need the repository owner's UI (Settings → Code security).
+- **SECURITY.md:** updated supported versions, scope, safe-harbor and documented supply-chain controls.
+
+### Integrations, distribution and content
+
+- **`docs/integrations.md`:** GitHub Action and CLI workflow recipes, batch workflow, GitLab CI, Jenkins, pre-commit (with `INSPECTRA_TARGET`), Docker build/run notes, Marketplace publication steps, and the decisions to defer an async engine and entry-point plugin system with reasons.
+- **`action.yml`:** pinned actions and documented required workflow permissions; README example corrected to valid action inputs.
+- **Three technical posts** in `docs/posts/` (also served from the project site at `site/posts/`): passive-only scanner and SSRF guard; deterministic findings, evidence hashes, replay and baselines; cookie/CSP/HSTS/CORS/security.txt checks.
+- **Career assets:** `docs/career.md` with verified v2.12.0 numbers, resume bullets for AppSec/backend/DevSecOps roles and a LinkedIn draft; `docs/demo-recording.md` with the demo shot list and recording commands (video/asciinema remain manual because no recorder/account session is available).
+- **Presentation refresh:** README, `docs/RESULTS.md`, `docs/roadmap.md`, `docs/adoption.md`, `docs/usage.md`, `docs/architecture.md`, `site/index.html`, `demo/index.html`, `examples/sample-report/*` and `site/report.*` regenerated for v2.12.0; `site/posts/index.html` added.
+- **Tests:** total 295 passed, 91% coverage.
+
 ## [2.11.0] - 2027-01-01
 
 ### Added
