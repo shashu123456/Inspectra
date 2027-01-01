@@ -94,6 +94,7 @@ inspectra scan TARGET [options]
 | `--directories` | Probe a curated wordlist of common paths (rate-limited, GET-only) |
 | `--directory-wordlist FILE` | Use a custom wordlist with `--directories` |
 | `--yes` | Accept the authorization agreement without prompting |
+| `--compliance {asvs,cis}` | Add an indicative ASVS / CIS mapping section to reports |
 | `--verbose` | Enable debug logging |
 | `inspectra --version` | Show the version |
 | `--save-fixtures DIR` | Record every HTTP request/response to DIR for later replay |

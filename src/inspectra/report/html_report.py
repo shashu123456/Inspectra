@@ -274,6 +274,13 @@ details.evidence pre {
   font-weight: 700;
   margin-bottom: 0.6rem;
 }
+table.compliance-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+table.compliance-table th, table.compliance-table td {
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+table.compliance-table th { color: var(--muted); font-weight: 600; }
 footer.report-footer {
   margin-top: 2rem;
   background: var(--panel);
@@ -387,6 +394,36 @@ def _top_fixes(findings: list[Finding]) -> str:
     return f'<section class="panel top-fixes"><h2>Top fixes</h2><ol>{items}</ol></section>'
 
 
+def _compliance_html(compliance: dict[str, object]) -> str:
+    title = escape(str(compliance.get("framework_title", compliance.get("framework", ""))))
+    mapped = compliance.get("mapped")
+    rows = ""
+    if isinstance(mapped, list):
+        for entry in mapped:
+            if not isinstance(entry, dict):
+                continue
+            controls = entry.get("controls")
+            if isinstance(controls, list) and controls:
+                text = ", ".join(str(control) for control in controls)
+            else:
+                text = "Not mapped"
+            rows += (
+                f"<tr><td><code>{escape(str(entry.get('rule_id', '')))}</code></td>"
+                f"<td>{escape(text)}</td></tr>"
+            )
+    note = escape(str(compliance.get("note", "")))
+    return f"""
+<section class="panel compliance">
+  <h2>Compliance mapping ({title})</h2>
+  <table class="compliance-table">
+    <thead><tr><th>Rule</th><th>Controls</th></tr></thead>
+    <tbody>{rows}</tbody>
+  </table>
+  <p class="posture-note">{note}</p>
+</section>
+"""
+
+
 def _footer(result: ScanResult, started_ist: str) -> str:
     rows = [
         ("Tool", f"{result.metadata.tool} {result.metadata.version}"),
@@ -484,6 +521,7 @@ def render(result: ScanResult) -> str:
   </section>
 
   {_top_fixes(findings)}
+  {_compliance_html(result.compliance) if result.compliance else ""}
 
   <h2 class="section-title">Findings <span class="count">({result.total_findings})</span></h2>
   <div class="categories">{categories_html}</div>

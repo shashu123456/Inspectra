@@ -4,6 +4,14 @@ All notable changes to Inspectra are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [2.10.0] - 2027-01-01
+
+### Added
+
+- **Compliance mapping (`--compliance asvs|cis`):** optional section in JSON, Markdown, HTML and SARIF (run properties) that maps each finding's rule ID to OWASP ASVS 4.0.3 chapter-level or CIS Controls v8 control-level references from `src/inspectra/data/compliance_map.json`. The section states that mappings are indicative and not a certification. Default output is unchanged when the flag is absent.
+- **Compliance tests** (`tests/test_compliance.py`, 8 tests): every rule ID mapped in both frameworks, grouping, unknown rules, JSON/Markdown/HTML/SARIF rendering and CLI end-to-end.
+- **Docs:** README and usage flag documentation.
+
 ## [2.9.0] - 2027-01-01
 
 ### Added

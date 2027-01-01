@@ -51,6 +51,8 @@ def render(result: ScanResult, run_path: str | None = None) -> dict[str, object]
         data["scope"] = result.scope
     if result.redaction:
         data["redaction"] = result.redaction
+    if result.compliance:
+        data["compliance"] = result.compliance
     if result.skipped:
         data["skipped"] = result.skipped
 

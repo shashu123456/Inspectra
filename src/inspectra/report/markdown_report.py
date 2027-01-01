@@ -54,6 +54,9 @@ def render(result: ScanResult) -> str:
     if result.findings:
         lines.extend(_category_table(result))
 
+    if result.compliance:
+        lines.extend(_compliance_section(result.compliance))
+
     if not result.findings:
         lines.append("No findings were recorded during this scan.")
         lines.append("")
@@ -72,6 +75,27 @@ def _category_table(result: ScanResult) -> list[str]:
     lines = ["| Category | Count |", "|----------|-------|"]
     for category in sorted(counts):
         lines.append(f"| {category} | {counts[category]} |")
+    lines.append("")
+    return lines
+
+
+def _compliance_section(compliance: dict[str, object]) -> list[str]:
+    title = str(compliance.get("framework_title", compliance.get("framework", "")))
+    lines = [f"## Compliance mapping ({title})", "", "| Rule | Controls |", "|------|----------|"]
+    mapped = compliance.get("mapped")
+    if isinstance(mapped, list):
+        for entry in mapped:
+            if not isinstance(entry, dict):
+                continue
+            controls = entry.get("controls")
+            if isinstance(controls, list) and controls:
+                text = ", ".join(str(control) for control in controls)
+            else:
+                text = "Not mapped"
+            lines.append(f"| `{entry.get('rule_id', '')}` | {text} |")
+    note = compliance.get("note")
+    if note:
+        lines.extend(["", f"_{note}_"])
     lines.append("")
     return lines
 

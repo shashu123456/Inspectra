@@ -20,6 +20,7 @@
 | 2.7.0 | ✅ Released | CORS passive check (`COR-001`..`COR-002`) |
 | 2.8.0 | ✅ Released | Cookie prefix rules (`CKI-005`, `CKI-006`) |
 | 2.9.0 | ✅ Released | RFC 9116 security.txt inspection (`SEC-001`..`SEC-005`) |
+| 2.10.0 | ✅ Released | Indicative compliance mapping (`--compliance asvs|cis`) |
 
 ## Version 3 — Next (candidates, prioritized)
 

@@ -125,6 +125,7 @@ class ScanOptions:
     rules_dir: list[str] | None = None
     list_checks: bool = False
     allow_insecure: bool = False
+    compliance: str | None = None
 
 
 @dataclass(slots=True)
@@ -154,6 +155,7 @@ class ScanResult:
     skipped: list[dict[str, str]] = field(default_factory=list)
     checks_run: int = 0
     checks_skipped: list[str] = field(default_factory=list)
+    compliance: dict[str, object] | None = None
 
     def count_by_severity(self, severity: Severity) -> int:
         """Count findings at the given severity."""

@@ -134,6 +134,18 @@ Four additional lab targets are present but **not measured on this platform** (T
 | HTML | `--format html` | Self-contained, responsive, light/dark, print-friendly |
 | SARIF | `--format sarif` | SARIF 2.1.0 with rule metadata, `helpUri`, correct `ruleIndex`, tags, `security-severity` and `partialFingerprints` |
 
+## Compliance mapping
+
+```bash
+inspectra scan https://example.com --yes --skip-ports --compliance asvs
+inspectra scan https://example.com --yes --skip-ports --compliance cis
+```
+
+Adds an indicative mapping section to JSON, Markdown, HTML and SARIF reports
+(OWASP ASVS 4.0.3 chapter level or CIS Controls v8 control level) from
+`src/inspectra/data/compliance_map.json`. Mappings are prioritisation aids,
+not a certification. Default output is unchanged without the flag.
+
 ## Use in CI
 
 ```yaml

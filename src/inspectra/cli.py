@@ -282,6 +282,12 @@ def build_parser() -> argparse.ArgumentParser:
         "Use with --no-findings=0 to see everything.",
     )
     output_group.add_argument(
+        "--compliance",
+        choices=["asvs", "cis"],
+        default=None,
+        help="FRAMEWORK add an indicative compliance mapping section to reports.",
+    )
+    output_group.add_argument(
         "--quiet",
         action="store_true",
         help="Print the summary panel and counts only (CI logs). Omits the "
@@ -410,6 +416,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         rules_dir=args.rules_dir,
         list_checks=args.list_checks,
         allow_insecure=args.allow_insecure,
+        compliance=args.compliance,
     )
 
     from inspectra.checks import CHECK_DESCRIPTIONS, ordered_checks
@@ -487,6 +494,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     result.scope = scope_metadata(args.allow_private, args.authorized)
     result.redaction = redaction_metadata(args.no_redact)
+    if args.compliance:
+        from inspectra.compliance import build as build_compliance
+
+        result.compliance = build_compliance(result.findings, args.compliance)
 
     if args.output_path:
         output_path = Path(args.output_path)

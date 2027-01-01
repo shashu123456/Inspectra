@@ -3,6 +3,11 @@
 Every finding has a stable rule ID. This page is the reference used by the
 SARIF `helpUri` links (`https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#<rule-id-lowercase>`).
 
+Use `--compliance asvs` or `--compliance cis` to add an indicative mapping from
+rule IDs to OWASP ASVS 4.0.3 chapters or CIS Controls v8 controls
+(`src/inspectra/data/compliance_map.json`). The mapping is an aid, not a
+certification.
+
 ## Cookies (`cookies`, passive)
 
 | Rule | Severity | What it means | Fix |

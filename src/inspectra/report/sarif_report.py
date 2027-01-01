@@ -152,6 +152,8 @@ def render(result: ScanResult) -> dict[str, object]:
         run_properties["scope"] = result.scope["scope"]
     if result.redaction:
         run_properties["redaction"] = result.redaction["redaction"]
+    if result.compliance:
+        run_properties["compliance"] = result.compliance
 
     findings = sort_findings(result.findings)
     rule_index = _rule_index(findings)
