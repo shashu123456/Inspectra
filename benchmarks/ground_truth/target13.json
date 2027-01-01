@@ -1,0 +1,23 @@
+{
+  "target": "target13",
+  "audited_by": "manual review of lab/targets/target13/server.py",
+  "in_scope": [
+    "CKI-001",
+    "CKI-002",
+    "CKI-003",
+    "COR-002",
+    "CSP-001",
+    "HST-001",
+    "HST-002",
+    "HST-003",
+    "SEC-001",
+    "TLS-001"
+  ],
+  "out_of_scope": [],
+  "expected_absent": [
+    {
+      "id": "HTP-003",
+      "reason": "Server header present (blanked product)"
+    }
+  ]
+}

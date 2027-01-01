@@ -4,18 +4,20 @@ Results of scanning all lab targets with ground-truth files, run 3 times each fo
 
 Precision counts every emitted finding that is not in `in_scope` as a potential false positive, unless listed in `expected_absent` with a reason. `out_of_scope` findings are reported separately and do not affect recall or precision.
 
-Overall: in-scope recall=100.0% (49/49), precision=100.0%, emitted=58, justified_absent=9, unexplained(FP)=0, deterministic=YES.
+Overall: in-scope recall=100.0% (61/61), precision=100.0%, emitted=82, justified_absent=21, unexplained(FP)=0, deterministic=YES.
 
 | Target | In-scope expected | Found | Missed | Emitted | Justified | Unexplained | FP | Recall | Deterministic |
 |--------|-------------------|-------|--------|---------|-----------|-------------|----|--------|---------------|
-| target1 | 2 | 2 | 0 | 3 | 1 | 0 | 0 | 100% | YES |
-| target10 | 9 | 9 | 0 | 10 | 1 | 0 | 0 | 100% | YES |
-| target11 | 9 | 9 | 0 | 10 | 1 | 0 | 0 | 100% | YES |
-| target12 | 9 | 9 | 0 | 10 | 1 | 0 | 0 | 100% | YES |
-| target2 | 2 | 2 | 0 | 3 | 1 | 0 | 0 | 100% | YES |
-| target3 | 2 | 2 | 0 | 3 | 1 | 0 | 0 | 100% | YES |
-| target6 | 8 | 8 | 0 | 10 | 2 | 0 | 0 | 100% | YES |
-| target9 | 8 | 8 | 0 | 9 | 1 | 0 | 0 | 100% | YES |
+| target1 | 2 | 2 | 0 | 4 | 2 | 0 | 0 | 100% | YES |
+| target10 | 9 | 9 | 0 | 11 | 2 | 0 | 0 | 100% | YES |
+| target11 | 9 | 9 | 0 | 11 | 2 | 0 | 0 | 100% | YES |
+| target12 | 9 | 9 | 0 | 11 | 2 | 0 | 0 | 100% | YES |
+| target13 | 10 | 10 | 0 | 11 | 1 | 0 | 0 | 100% | YES |
+| target14 | 1 | 1 | 0 | 2 | 1 | 0 | 0 | 100% | YES |
+| target2 | 2 | 2 | 0 | 5 | 3 | 0 | 0 | 100% | YES |
+| target3 | 3 | 3 | 0 | 6 | 3 | 0 | 0 | 100% | YES |
+| target6 | 8 | 8 | 0 | 11 | 3 | 0 | 0 | 100% | YES |
+| target9 | 8 | 8 | 0 | 10 | 2 | 0 | 0 | 100% | YES |
 
 ## Per-target detail
 
@@ -24,8 +26,8 @@ Overall: in-scope recall=100.0% (49/49), precision=100.0%, emitted=58, justified
 - In-scope expected: HDR-001, TLS-001
 - Found: HDR-001, TLS-001
 - Missed: (none)
-- Emitted total: 3
-- Justified absent: 1
+- Emitted total: 4
+- Justified absent: 2
 - Unexplained (FP): 0
 - Recall: 100%
 - Deterministic: YES
@@ -35,8 +37,8 @@ Overall: in-scope recall=100.0% (49/49), precision=100.0%, emitted=58, justified
 - In-scope expected: HDR-001, HDR-002, HDR-003, HDR-004, HDR-005, HDR-006, HDR-007, ROB-002, TLS-001
 - Found: HDR-001, HDR-002, HDR-003, HDR-004, HDR-005, HDR-006, HDR-007, ROB-002, TLS-001
 - Missed: (none)
-- Emitted total: 10
-- Justified absent: 1
+- Emitted total: 11
+- Justified absent: 2
 - Unexplained (FP): 0
 - Recall: 100%
 - Deterministic: YES
@@ -46,8 +48,8 @@ Overall: in-scope recall=100.0% (49/49), precision=100.0%, emitted=58, justified
 - In-scope expected: FPR-001, HDR-001, HDR-002, HDR-003, HDR-004, HDR-005, HDR-006, HDR-007, TLS-001
 - Found: FPR-001, HDR-001, HDR-002, HDR-003, HDR-004, HDR-005, HDR-006, HDR-007, TLS-001
 - Missed: (none)
-- Emitted total: 10
-- Justified absent: 1
+- Emitted total: 11
+- Justified absent: 2
 - Unexplained (FP): 0
 - Recall: 100%
 - Deterministic: YES
@@ -57,7 +59,29 @@ Overall: in-scope recall=100.0% (49/49), precision=100.0%, emitted=58, justified
 - In-scope expected: HDR-001, HDR-002, HDR-003, HDR-004, HDR-005, HDR-006, HDR-007, HTP-005, TLS-001
 - Found: HDR-001, HDR-002, HDR-003, HDR-004, HDR-005, HDR-006, HDR-007, HTP-005, TLS-001
 - Missed: (none)
-- Emitted total: 10
+- Emitted total: 11
+- Justified absent: 2
+- Unexplained (FP): 0
+- Recall: 100%
+- Deterministic: YES
+
+### target13
+
+- In-scope expected: CKI-001, CKI-002, CKI-003, COR-002, CSP-001, HST-001, HST-002, HST-003, SEC-001, TLS-001
+- Found: CKI-001, CKI-002, CKI-003, COR-002, CSP-001, HST-001, HST-002, HST-003, SEC-001, TLS-001
+- Missed: (none)
+- Emitted total: 11
+- Justified absent: 1
+- Unexplained (FP): 0
+- Recall: 100%
+- Deterministic: YES
+
+### target14
+
+- In-scope expected: TLS-001
+- Found: TLS-001
+- Missed: (none)
+- Emitted total: 2
 - Justified absent: 1
 - Unexplained (FP): 0
 - Recall: 100%
@@ -68,19 +92,19 @@ Overall: in-scope recall=100.0% (49/49), precision=100.0%, emitted=58, justified
 - In-scope expected: HDR-002, TLS-001
 - Found: HDR-002, TLS-001
 - Missed: (none)
-- Emitted total: 3
-- Justified absent: 1
+- Emitted total: 5
+- Justified absent: 3
 - Unexplained (FP): 0
 - Recall: 100%
 - Deterministic: YES
 
 ### target3
 
-- In-scope expected: HDR-003, TLS-001
-- Found: HDR-003, TLS-001
+- In-scope expected: CSP-005, HDR-003, TLS-001
+- Found: CSP-005, HDR-003, TLS-001
 - Missed: (none)
-- Emitted total: 3
-- Justified absent: 1
+- Emitted total: 6
+- Justified absent: 3
 - Unexplained (FP): 0
 - Recall: 100%
 - Deterministic: YES
@@ -90,8 +114,8 @@ Overall: in-scope recall=100.0% (49/49), precision=100.0%, emitted=58, justified
 - In-scope expected: HDR-001, HDR-002, HDR-003, HDR-004, HDR-005, HDR-006, HDR-007, TLS-001
 - Found: HDR-001, HDR-002, HDR-003, HDR-004, HDR-005, HDR-006, HDR-007, TLS-001
 - Missed: (none)
-- Emitted total: 10
-- Justified absent: 2
+- Emitted total: 11
+- Justified absent: 3
 - Unexplained (FP): 0
 - Recall: 100%
 - Deterministic: YES
@@ -101,8 +125,8 @@ Overall: in-scope recall=100.0% (49/49), precision=100.0%, emitted=58, justified
 - In-scope expected: HDR-001, HDR-002, HDR-003, HDR-004, HDR-005, HDR-006, HDR-007, TLS-001
 - Found: HDR-001, HDR-002, HDR-003, HDR-004, HDR-005, HDR-006, HDR-007, TLS-001
 - Missed: (none)
-- Emitted total: 9
-- Justified absent: 1
+- Emitted total: 10
+- Justified absent: 2
 - Unexplained (FP): 0
 - Recall: 100%
 - Deterministic: YES

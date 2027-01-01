@@ -1,0 +1,14 @@
+{
+  "target": "target14",
+  "audited_by": "manual review of lab/targets/target14/server.py",
+  "in_scope": [
+    "TLS-001"
+  ],
+  "out_of_scope": [],
+  "expected_absent": [
+    {
+      "id": "HTP-003",
+      "reason": "Server header present (blanked product)"
+    }
+  ]
+}

@@ -25,6 +25,10 @@
     {
       "id": "DNS-003",
       "reason": "no MX record on IP literal"
+    },
+    {
+      "id": "SEC-001",
+      "reason": "security.txt not published on lab target (informational)"
     }
   ]
 }

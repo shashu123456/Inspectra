@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Inspectra Report — http://127.0.0.1:7591</title>
+<title>Inspectra Report — http://127.0.0.1:35282</title>
 <style>
 :root {
   --bg: #F1F5F9;
@@ -241,6 +241,13 @@ details.evidence pre {
   font-weight: 700;
   margin-bottom: 0.6rem;
 }
+table.compliance-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+table.compliance-table th, table.compliance-table td {
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+table.compliance-table th { color: var(--muted); font-weight: 600; }
 footer.report-footer {
   margin-top: 2rem;
   background: var(--panel);
@@ -289,8 +296,8 @@ footer.report-footer dd { margin: 0; overflow-wrap: anywhere; }
 <div class="wrap">
   <header class="report-header">
     <div class="brand">Inspectra Security Assessment Report</div>
-    <h1>http://127.0.0.1:7591</h1>
-    <div class="chips"><span class="chip"><strong>Target</strong> <code>http://127.0.0.1:7591</code></span><span class="chip"><strong>Started</strong> 2027-01-01 22:31:17 IST</span><span class="chip"><strong>Tool</strong> inspectra 2.4.0</span><span class="chip"><strong>Mode</strong> passive (GET-only)</span><span class="chip"><strong>Scope</strong> scope: private-allowed</span></div>
+    <h1>http://127.0.0.1:35282</h1>
+    <div class="chips"><span class="chip"><strong>Target</strong> <code>http://127.0.0.1:35282</code></span><span class="chip"><strong>Started</strong> 2027-01-01 23:42:18 IST</span><span class="chip"><strong>Tool</strong> inspectra 2.10.0</span><span class="chip"><strong>Mode</strong> passive (GET-only)</span><span class="chip"><strong>Scope</strong> scope: private-allowed</span></div>
   </header>
 
   <section class="kpis" aria-label="Key results">
@@ -302,7 +309,7 @@ footer.report-footer dd { margin: 0; overflow-wrap: anywhere; }
       <span class="grade" style="background:#DC2626">F</span>
     </div>
     <div class="kpi"><div class="label">Total</div>
-      <div class="value">16</div></div>
+      <div class="value">17</div></div>
     <div class="kpi high"><div class="label">High</div>
       <div class="value">0</div></div>
     <div class="kpi medium"><div class="label">Medium</div>
@@ -310,22 +317,23 @@ footer.report-footer dd { margin: 0; overflow-wrap: anywhere; }
     <div class="kpi low"><div class="label">Low</div>
       <div class="value">5</div></div>
     <div class="kpi info"><div class="label">Info</div>
-      <div class="value">5</div></div>
+      <div class="value">6</div></div>
     <div class="kpi"><div class="label">Checks run</div>
-      <div class="value">8</div></div>
+      <div class="value">12</div></div>
   </section>
 
   <section class="panel">
     <h2>Executive summary</h2>
     <p class="posture-note">Critical posture - urgent remediation needed across multiple areas. Checks ran in
-    2.5s with 8 checks;
+    2.5s with 12 checks;
     0 skipped.</p>
   </section>
 
   <section class="panel top-fixes"><h2>Top fixes</h2><ol><li>Cookie missing Secure attribute: session <span class="fix-rule">(CKI-001)</span><span class="fix-rec">Add the Secure attribute so the cookie is only sent over HTTPS.</span></li><li>Cookie missing HttpOnly attribute: session <span class="fix-rule">(CKI-002)</span><span class="fix-rec">Add the HttpOnly attribute so client-side scripts cannot read the cookie.</span></li><li>Missing security header: Strict-Transport-Security <span class="fix-rule">(HDR-001)</span><span class="fix-rec">Set Strict-Transport-Security: max-age=31536000; includeSubDomains on every HTTPS response.</span></li></ol></section>
+  
 
-  <h2 class="section-title">Findings <span class="count">(16)</span></h2>
-  <div class="categories"><span class="category-pill">cookies 3</span><span class="category-pill">fingerprinting 1</span><span class="category-pill">http 1</span><span class="category-pill">robots 2</span><span class="category-pill">security_headers 8</span><span class="category-pill">tls 1</span></div>
+  <h2 class="section-title">Findings <span class="count">(17)</span></h2>
+  <div class="categories"><span class="category-pill">cookies 3</span><span class="category-pill">fingerprinting 1</span><span class="category-pill">http 1</span><span class="category-pill">robots 2</span><span class="category-pill">security_headers 8</span><span class="category-pill">security_txt 1</span><span class="category-pill">tls 1</span></div>
   
 <article class="finding sev-medium" id="CKI-001">
   <div class="badges">
@@ -446,15 +454,15 @@ footer.report-footer dd { margin: 0; overflow-wrap: anywhere; }
   <h3><span class="rule-id">TLS-001</span> HTTPS not available</h3>
   <dl class="finding-meta">
     <dt>Category</dt><dd>tls</dd>
-    <dt>Affected asset</dt><dd><code>TLS handshake to 127.0.0.1:7591 failed</code></dd>
+    <dt>Affected asset</dt><dd><code>TLS handshake to 127.0.0.1:35282 failed</code></dd>
     <dt>Rule ID</dt><dd><code>TLS-001</code></dd>
-    <dt>Evidence hash</dt><dd><code>4523c1bdda4fa7ef</code></dd>
+    <dt>Evidence hash</dt><dd><code>cbdd4fae844cd2b3</code></dd>
   </dl>
   <div class="finding-body">
-    <p><strong>What was observed:</strong> Could not establish a TLS connection to 127.0.0.1:7591: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1006)</p>
+    <p><strong>What was observed:</strong> Could not establish a TLS connection to 127.0.0.1:35282: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1006)</p>
     <p><strong>Why it matters:</strong> Without HTTPS, all traffic — including credentials — is transmitted in plaintext.</p>
     <p><strong>Remediation:</strong> Enable TLS on the server and redirect HTTP traffic to HTTPS.</p>
-    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">TLS handshake to 127.0.0.1:7591 failed
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">TLS handshake to 127.0.0.1:35282 failed
 </pre></details>
   </div>
 </article>
@@ -681,13 +689,35 @@ X-Powered-By: PHP/7.4.3
   </div>
 </article>
 
+<article class="finding sev-info" id="SEC-001">
+  <div class="badges">
+    <span class="badge sev-info">INFO</span>
+    <span class="badge confidence">HIGH</span>
+    <span class="badge category">security_txt</span>
+  </div>
+  <h3><span class="rule-id">SEC-001</span> security.txt not found</h3>
+  <dl class="finding-meta">
+    <dt>Category</dt><dd>security_txt</dd>
+    <dt>Affected asset</dt><dd><code>/.well-known/security.txt</code></dd>
+    <dt>Rule ID</dt><dd><code>SEC-001</code></dd>
+    <dt>Evidence hash</dt><dd><code>b7aed79052922a83</code></dd>
+  </dl>
+  <div class="finding-body">
+    <p><strong>What was observed:</strong> GET /.well-known/security.txt on 127.0.0.1 did not return a security.txt file.</p>
+    <p><strong>Why it matters:</strong> security.txt tells researchers how to report vulnerabilities. Its absence is common and not a vulnerability, but it leaves reporters without a defined contact path.</p>
+    <p><strong>Remediation:</strong> Publish /.well-known/security.txt with a Contact field and a future Expires date (RFC 9116), or confirm a different disclosure process.</p>
+    <details class="evidence"><summary>Evidence (1)</summary><pre class="evidence-lines">GET /.well-known/security.txt -&gt; not found
+</pre></details>
+  </div>
+</article>
+
 
   
 <footer class="report-footer">
   <p><strong>Disclaimer:</strong> This report was generated by Inspectra, a passive
   security assessment tool. Inspectra never exploits: it observes, assesses,
   explains and reports. Only scan systems you own or are authorized to test.</p>
-  <dl><dt>Tool</dt><dd>inspectra 2.4.0</dd><dt>Target</dt><dd>http://127.0.0.1:7591</dd><dt>Started</dt><dd>2027-01-01 22:31:17 IST</dd><dt>Duration</dt><dd>2.5s</dd><dt>Checks run</dt><dd>8</dd><dt>Skipped</dt><dd>none</dd><dt>Scope</dt><dd>scope: private-allowed</dd></dl>
+  <dl><dt>Tool</dt><dd>inspectra 2.10.0</dd><dt>Target</dt><dd>http://127.0.0.1:35282</dd><dt>Started</dt><dd>2027-01-01 23:42:18 IST</dd><dt>Duration</dt><dd>2.5s</dd><dt>Checks run</dt><dd>12</dd><dt>Skipped</dt><dd>none</dd><dt>Scope</dt><dd>scope: private-allowed</dd></dl>
 </footer>
 
 </div>

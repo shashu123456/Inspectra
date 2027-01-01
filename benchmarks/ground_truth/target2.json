@@ -18,6 +18,14 @@
     {
       "id": "HDR-003",
       "reason": "Scanner false positive - header present"
+    },
+    {
+      "id": "SEC-001",
+      "reason": "security.txt not published on lab target (informational)"
+    },
+    {
+      "id": "HST-003",
+      "reason": "HSTS present without preload directive (preload is opt-in; informational)"
     }
   ]
 }

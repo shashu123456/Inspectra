@@ -3,7 +3,7 @@
 ## Installation
 
 ```bash
-pip install inspectra
+pip install inspectra-cli
 ```
 
 From source:
@@ -95,6 +95,11 @@ inspectra scan TARGET [options]
 | `--directory-wordlist FILE` | Use a custom wordlist with `--directories` |
 | `--yes` | Accept the authorization agreement without prompting |
 | `--compliance {asvs,cis}` | Add an indicative ASVS / CIS mapping section to reports |
+| `--allow-private` | Allow private/loopback targets (requires `--authorized`) |
+| `--authorized` | Confirm explicit authorization to scan a private target |
+| `--fail-on {none,low,medium,high}` | Exit non-zero when a finding at or above this severity exists (default `high`) |
+| `--save-baseline FILE` | Write a baseline fingerprint snapshot after the scan |
+| `--baseline FILE` | Report only findings that are new against a baseline |
 | `--verbose` | Enable debug logging |
 | `inspectra --version` | Show the version |
 | `--save-fixtures DIR` | Record every HTTP request/response to DIR for later replay |
@@ -175,8 +180,9 @@ inspectra scan http://127.0.0.1:9999 --replay tests/fixtures/replay \
 
 `--replay` implies offline mode: no sockets are opened, no DNS lookups are
 made, and checks that require raw sockets (DNS, port discovery, TLS) are
-skipped. Only HTTP-layer checks (headers, cookies, robots, fingerprinting)
-are replayed — a replayed report is a subset of a live one.
+skipped. HTTP-layer checks (headers, cookies, CSP, HSTS, CORS, robots,
+security.txt, fingerprinting) are replayed; a replayed report is a subset of a
+live one.
 
 Replay covers HTTP-based checks. Raw-socket checks (DNS, ports, TLS handshake) are skipped because they cannot be served from fixtures.
 

@@ -12,14 +12,21 @@ FUTURE = "2099-12-31T00:00:00Z"
 PAST = "2000-01-01T00:00:00Z"
 
 
-def _run(fixture_server, target, scan_options, status: int, body: bytes) -> list:
+def _run(
+    fixture_server,
+    target,
+    scan_options,
+    status: int,
+    body: bytes,
+    content_type: str = "text/plain",
+) -> list:
     fixture_server.clear()
     fixture_server.expect_oneshot_request("/").respond_with_data(
         b"<html></html>", status=200, headers={"Content-Type": "text/html"}
     )
     fixture_server.expect_oneshot_request("/robots.txt").respond_with_data(b"", status=404)
     fixture_server.expect_oneshot_request("/.well-known/security.txt").respond_with_data(
-        body, status=status, headers={"Content-Type": "text/plain"}
+        body, status=status, headers={"Content-Type": content_type}
     )
     with build_client() as client:
         context = ScanContext(client=client, options=scan_options)
@@ -36,6 +43,18 @@ def test_missing_security_txt_is_info(fixture_server, target, scan_options) -> N
     findings = _run(fixture_server, target, scan_options, 404, b"")
     assert [f.rule_id for f in findings] == ["SEC-001"]
     assert findings[0].severity.value == "info"
+
+
+def test_html_fallback_page_counts_as_missing(fixture_server, target, scan_options) -> None:
+    findings = _run(
+        fixture_server,
+        target,
+        scan_options,
+        200,
+        b"<html><body>Not found</body></html>",
+        content_type="text/html",
+    )
+    assert [f.rule_id for f in findings] == ["SEC-001"]
 
 
 def test_missing_contact_field(fixture_server, target, scan_options) -> None:

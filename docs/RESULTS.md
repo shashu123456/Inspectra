@@ -8,13 +8,18 @@ Source: [docs/accuracy.md](accuracy.md).
 
 | Metric | Value | Meaning |
 |--------|-------|---------|
-| In-scope recall | 49/49 (100%) | Every expected in-scope finding was emitted |
-| Precision | 100% | All emitted findings were in scope |
-| Emitted findings | 58 | Total across measured workspaces |
-| Justified absences | 9 | Expected-but-absent cases documented with reason |
+| In-scope recall | 61/61 (100%) | Every expected in-scope finding was emitted |
+| Precision | 100% | 0 unexplained false positives |
+| Emitted findings | 82 | Total across measured workspaces |
+| Justified absences | 21 | Expected-but-absent cases documented with reason |
 | Unexplained false positives | 0 | No unexplained emitted findings |
 | Deterministic | Yes | Identical results across 3 runs per target |
-| Measured targets | 8 | `target1`, `2`, `3`, `6`, `9`, `10`, `11`, `12` |
+| Measured targets | 10 | `target1`, `2`, `3`, `6`, `9`, `10`, `11`, `12`, `13`, `14` |
+
+`target13` (weak cookie, CSP, HSTS and CORS; no security.txt) and `target14`
+(hardened headers, preload-ready HSTS, valid security.txt) were added with the
+new passive checks. `target3` is now also credited with `CSP-005` because the
+audited page has neither `frame-ancestors` nor `X-Frame-Options`.
 
 Four lab targets are present but **not measured on this platform** (TLS handshake and path fixtures are unreliable on Windows). They are excluded from all figures above.
 
@@ -31,11 +36,14 @@ The full 12-target live timed run could **not** be completed in the sandbox, so 
 
 ## Test suite
 
-Verified locally on 2027-01-01 (v2.4.0):
+Verified locally on 2027-01-01 (v2.11.0):
 
 ```text
-241 tests collected, 241 passed (exit 0)
-TOTAL    1991 statements    197 missed    90%
+284 tests collected, 284 passed (exit 0) in 252.30s
+TOTAL    2271 statements    211 missed    91%
+ruff check .                  exit 0
+ruff format --check .         exit 0
+mypy src                      exit 0
 ```
 
 ## Sample finding
@@ -57,18 +65,18 @@ Full report: [target1.json](reports/target1.json). Rendered HTML: [target1.html]
 
 ## Sample CLI output
 
-Real output from v2.4.0 against the local fixture server with a cookie finding:
+Real output from v2.11.0 against the local fixture server with a cookie finding:
 
 ```text
 Scan complete - 127.0.0.1
-Target: 127.0.0.1 - http://127.0.0.1:7591
+Target: 127.0.0.1 - http://127.0.0.1:35282
 Posture: 0.0 / 100 - F
 HIGH findings: 0
 MEDIUM findings: 6
 LOW findings: 5
-INFO findings: 5
+INFO findings: 6
 Elapsed: 2.5s
-Checks run: 8
+Checks run: 12
 Skipped: none
 
 Sev     Rule      Title                                       Where
@@ -78,9 +86,18 @@ MEDIUM  CKI-002   Cookie missing HttpOnly attribute:          /
 MEDIUM  HDR-001   Missing security header:                    GET / ->
 MEDIUM  HDR-002   Missing security header:                    GET / ->
 MEDIUM  HDR-003   Missing security header: X-Frame-Options    GET / -> X-Frame-Options header
-MEDIUM  TLS-001   HTTPS not available                         TLS handshake to 127.0.0.1:7591
+MEDIUM  TLS-001   HTTPS not available                         TLS handshake to 127.0.0.1:35282
 LOW     CKI-003   Cookie missing SameSite attribute:          /
-...
+LOW     HDR-004   Missing security header:                    GET / -> X-Content-Type-Options
+LOW     HDR-005   Missing security header: Referrer-Policy    GET / -> Referrer-Policy header
+LOW     HDR-006   Missing security header:                    GET / -> Permissions-Policy
+LOW     HDR-007   Missing security header:                    GET / ->
+INFO    FPR-001   Technologies identified                     Server: Werkzeug/3.1.6
+INFO    HDR-008   Header should be removed: X-Powered-By      X-Powered-By: PHP/7.4.3
+INFO    HTP-003   Web server software disclosed (with         Server: Werkzeug/3.1.6
+INFO    ROB-002   robots.txt disallows crawler access to      /admin
+INFO    ROB-003   Sitemap referenced in robots.txt            https://example.com/sitemap.xml
+INFO    SEC-001   security.txt not found                      /.well-known/security.txt
 ```
 
 ## Reports produced
@@ -94,9 +111,11 @@ LOW     CKI-003   Cookie missing SameSite attribute:          /
 
 ## Release and CI
 
-- PyPI: [`inspectra-cli` v2.4.0](https://pypi.org/project/inspectra-cli/)
+- PyPI: [`inspectra-cli` v2.11.0](https://pypi.org/project/inspectra-cli/)
+- GitHub Releases: v2.4.0 through v2.11.0, each with the CHANGELOG notes and PyPI wheel and sdist assets
 - CI: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
-- Documented release workflow runs (from the master handoff): CI `44602078722`, Docker `44602207462`, Release `44602207465`.
+- Workflow runs (success): CI `53176144536` (main, replay test fix), CI `53175610873` (v2.10.0), Docker `53175642590`, Release/PyPI `53175642625`
+- Clean venv check: `pip install inspectra-cli==2.10.0` then `inspectra --version` prints `inspectra 2.10.0`; a 12-check fixture scan emitted CKI, CSP, HST, COR and SEC rules without printing any cookie value
 
 ## Health endpoint
 

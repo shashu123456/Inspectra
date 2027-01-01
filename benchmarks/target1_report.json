@@ -1,20 +1,29 @@
 {
+  "schema_version": "1.1",
   "tool": "inspectra",
-  "version": "2.3.2",
+  "version": "2.10.0",
   "target": "http://127.0.0.1:8001",
-  "started_at": "2026-11-19T14:25:26.385475+00:00",
-  "started_at_ist": "2026-11-19 19:55:26 IST",
+  "started_at": "2027-01-01T18:08:07.197026+00:00",
+  "started_at_ist": "2027-01-01 23:38:07 IST",
   "timezone_display": "Asia/Kolkata (UTC+05:30)",
-  "finished_at": "2026-11-19T14:25:27.455409+00:00",
-  "duration_seconds": 1.069934,
+  "finished_at": "2027-01-01T18:08:08.593905+00:00",
+  "duration_seconds": 1.396879,
   "posture_score": 61.6,
   "grade": "D",
+  "checks_run": 12,
+  "checks_skipped": [],
   "summary": {
-    "total": 3,
-    "info": 1,
+    "total": 4,
+    "info": 2,
     "low": 0,
     "medium": 2,
     "high": 0
+  },
+  "summary_by_category": {
+    "http": 1,
+    "security_headers": 1,
+    "security_txt": 1,
+    "tls": 1
   },
   "findings": [
     {
@@ -26,26 +35,12 @@
       "description": "The Strict-Transport-Security response header was not present on 127.0.0.1.",
       "why_it_matters": "HSTS tells browsers to only connect over HTTPS for a set period, protecting users from protocol-downgrade and cookie-hijacking attacks.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> Strict-Transport-Security header not present in the HTTP response"
       ],
       "recommendation": "Set Strict-Transport-Security: max-age=31536000; includeSubDomains on every HTTPS response.",
-      "fingerprint": "2f467c5cc1c23b80598c8c03c3b748735d3659b1c554aab407ced10fd2deb173",
-      "evidence_hash": "42f70c2ac6396335"
-    },
-    {
-      "rule_id": "HTP-003",
-      "title": "Web server software disclosed (with version)",
-      "category": "http",
-      "severity": "info",
-      "confidence": "high",
-      "description": "The server disclosed its software via the Server header: 'Python/3.11.9'.",
-      "why_it_matters": "Version numbers help attackers identify known vulnerabilities. Even without a version, the software name narrows the attack surface.",
-      "evidence": [
-        "Server: Python/3.11.9"
-      ],
-      "recommendation": "Remove the 'Server' response header (or disable the framework option that adds it) to reduce information disclosure.",
-      "fingerprint": "c6696da85d2ad7038d3a1a56f7a7bae2d4f3c331ab4e342d81895446f0185496",
-      "evidence_hash": "9c5ad659ba44d445"
+      "location": null,
+      "fingerprint": "090b84b67fc8019324f50de79c0fe832217684705a9c27c43ff22bd23047e57a",
+      "evidence_hash": "15361958abb846bb"
     },
     {
       "rule_id": "TLS-001",
@@ -59,8 +54,41 @@
         "TLS handshake to 127.0.0.1:8001 failed"
       ],
       "recommendation": "Enable TLS on the server and redirect HTTP traffic to HTTPS.",
+      "location": null,
       "fingerprint": "3ef84f1f62e788b6183d880dc674b827351af7aa6e53bb2d1d2c5a59ec86b54f",
       "evidence_hash": "794005b21ddf7bc7"
+    },
+    {
+      "rule_id": "HTP-003",
+      "title": "Web server software disclosed (with version)",
+      "category": "http",
+      "severity": "info",
+      "confidence": "high",
+      "description": "The server disclosed its software via the Server header: 'Python/3.11.9'.",
+      "why_it_matters": "Version numbers help attackers identify known vulnerabilities. Even without a version, the software name narrows the attack surface.",
+      "evidence": [
+        "Server: Python/3.11.9"
+      ],
+      "recommendation": "Remove the 'Server' response header (or disable the framework option that adds it) to reduce information disclosure.",
+      "location": null,
+      "fingerprint": "c6696da85d2ad7038d3a1a56f7a7bae2d4f3c331ab4e342d81895446f0185496",
+      "evidence_hash": "9c5ad659ba44d445"
+    },
+    {
+      "rule_id": "SEC-001",
+      "title": "security.txt not found",
+      "category": "security_txt",
+      "severity": "info",
+      "confidence": "high",
+      "description": "GET /.well-known/security.txt on 127.0.0.1 did not return a security.txt file.",
+      "why_it_matters": "security.txt tells researchers how to report vulnerabilities. Its absence is common and not a vulnerability, but it leaves reporters without a defined contact path.",
+      "evidence": [
+        "GET /.well-known/security.txt -> not found"
+      ],
+      "recommendation": "Publish /.well-known/security.txt with a Contact field and a future Expires date (RFC 9116), or confirm a different disclosure process.",
+      "location": "/.well-known/security.txt",
+      "fingerprint": "6ca8b3e19c7aa12e8034c8624b93da397986f424c465def09240654f979679e6",
+      "evidence_hash": "b7aed79052922a83"
     }
   ],
   "scope": {

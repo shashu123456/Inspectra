@@ -327,3 +327,53 @@ All PNG counterparts rendered at native SVG dimensions via headless Chrome and v
 ### PyPI publish
 - Triggered by the OIDC release workflow on tag push
 
+## P19 — Releases 2.4.0–2.10.0 and presentation refresh (2027-01-01)
+
+### Local gates (v2.10.0 + replay test fix `d1713cf`)
+
+```text
+python -m pytest                283 passed in 170.77s (exit 0)
+coverage                         TOTAL 2268 statements, 211 missed, 91%
+python -m ruff check .           exit 0
+python -m ruff format --check .  exit 0
+python -m mypy src               exit 0
+```
+
+Clean venv: `pip install inspectra-cli==2.10.0` → `inspectra --version` printed `inspectra 2.10.0`.
+A 12-check fixture scan emitted `CKI-001`, `CKI-002`, `CKI-003`, `CSP-001`,
+`CSP-004`, `CSP-005`, `HST-001`, `HST-002`, `HST-003`, `COR-002`, `SEC-003` and
+other rules; `--compliance asvs` mapped 18 rules; the cookie value was absent
+from JSON, HTML and SARIF reports (`COOKIE_LEAK False`).
+
+### GitHub Releases
+
+- v2.4.0, v2.5.0, v2.6.0, v2.7.0, v2.8.0, v2.9.0, v2.10.0 created with CHANGELOG notes plus PyPI wheel and sdist assets; `gh release list` shows v2.10.0 as Latest.
+
+### Workflow runs (success)
+
+- CI (main, `d1713cf`): `53176144536`
+- CI (v2.10.0): `53175610873`; Docker: `53175642590`; Release/PyPI: `53175642625`
+- PyPI: `https://pypi.org/pypi/inspectra-cli/2.10.0/json` (wheel and sdist present)
+
+### Sample and site refresh
+
+- `python scripts/generate_sample_report.py` regenerated `examples/sample-report/*` with v2.10.0: 12 checks, 17 findings (6 medium, 5 low, 6 info).
+- `site/report.{html,json,md,sarif}` copied from `examples/sample-report/`.
+- README, docs/RESULTS.md, docs/usage.md, docs/architecture.md, docs/rules.md, site/index.html and demo/index.html updated to 283 tests, 91% coverage, v2.10.0, 12 checks and 55 rules.
+
+## P20 — Accuracy benchmark expansion (v2.11.0)
+
+- Added lab targets `target13` (weak cookie/CSP/HSTS/CORS, no security.txt) and `target14` (hardened headers, preload-ready HSTS, valid security.txt) with manually audited ground truth; `target3` audited `CSP-005` added; security.txt HTML fallback pages are now treated as missing rather than malformed.
+- `MAX_EXPECTED_ABSENT` raised from 3 to 5; new justified entries record `SEC-001` on older lab targets and `HST-003` on target2/target3.
+- `python benchmarks/accuracy.py --all` → overall in-scope recall=100.0% (61/61), precision=100.0%, emitted=82, justified_absent=21, unexplained(FP)=0, deterministic=YES, `PASS: accuracy gate met`; 10 measured lab targets, 4 not measured (target4, target5, target7, target8).
+
+### v2.11.0 local gates
+
+```text
+python -m pytest                284 passed in 252.30s (exit 0)
+coverage                         TOTAL 2271 statements, 211 missed, 91%
+python -m ruff check .           exit 0
+python -m ruff format --check .  exit 0
+python -m mypy src               exit 0
+```
+

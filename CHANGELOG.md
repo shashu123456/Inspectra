@@ -4,6 +4,25 @@ All notable changes to Inspectra are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [2.11.0] - 2027-01-01
+
+### Added
+
+- **Accuracy benchmark expansion:** two manually audited lab targets: `target13` (weak cookie, CSP, HSTS and CORS; no security.txt) and `target14` (hardened headers, preload-ready HSTS, valid security.txt). Measured coverage is now 10 lab targets (`target1`, `2`, `3`, `6`, `9`, `10`, `11`, `12`, `13`, `14`); four remain explicitly not measured (`target4`, `5`, `7`, `8`).
+- **Audited ground-truth updates:** `target3` gains `CSP-005` (no `frame-ancestors` and no `X-Frame-Options`); older measured targets record the justified `SEC-001` informational finding; `target2` and `target3` record `HST-003`. `MAX_EXPECTED_ABSENT` raised from 3 to 5 and every entry still needs a reason.
+- **Lab harness:** `target13` and `target14` added to `lab/expected.json` and `lab/docker-compose.yml`.
+- **Release helper:** `scripts/prep_release_assets.py` writes GitHub Release notes from CHANGELOG and downloads the PyPI wheel and sdist.
+
+### Changed
+
+- **security.txt check:** a 200 response with a non-`text/plain` content type (for example an HTML fallback page) is now reported as missing (`SEC-001`) instead of malformed (`SEC-005`).
+- **Presentation refresh:** README, `docs/RESULTS.md`, `docs/EVIDENCE.md`, `docs/rules.md` (CKI-005/006 moved under cookies), `docs/usage.md` (install name fixed), `docs/architecture.md`, `site/index.html`, `site/report.*` (now includes SARIF), `examples/sample-report/*` and `demo/index.html` updated to the current checks, 55 rules, test counts and benchmark results.
+- **Tests:** `tests/test_security_txt.py` adds the HTML fallback case; `tests/test_accuracy_docs.py` derives the lab target numbers dynamically (284 tests in total).
+
+### Fixed
+
+- **Replay test stability:** the missing-response replay test removes the required root page fixture instead of an arbitrary hash-named optional fixture, so it no longer depends on check ordering.
+
 ## [2.10.0] - 2027-01-01
 
 ### Added

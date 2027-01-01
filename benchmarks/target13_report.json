@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.1",
+  "tool": "inspectra",
+  "version": "2.10.0",
+  "target": "http://127.0.0.1:8013",
+  "started_at": "2027-01-01T18:09:34.394650+00:00",
+  "started_at_ist": "2027-01-01 23:39:34 IST",
+  "timezone_display": "Asia/Kolkata (UTC+05:30)",
+  "finished_at": "2027-01-01T18:09:35.798511+00:00",
+  "duration_seconds": 1.403861,
+  "posture_score": 0.0,
+  "grade": "F",
+  "checks_run": 12,
+  "checks_skipped": [],
+  "summary": {
+    "total": 11,
+    "info": 4,
+    "low": 3,
+    "medium": 4,
+    "high": 0
+  },
+  "summary_by_category": {
+    "cookies": 3,
+    "cors": 1,
+    "csp": 1,
+    "hsts": 3,
+    "http": 1,
+    "security_txt": 1,
+    "tls": 1
+  },
+  "findings": [
+    {
+      "rule_id": "CKI-001",
+      "title": "Cookie missing Secure attribute: session",
+      "category": "cookies",
+      "severity": "medium",
+      "confidence": "high",
+      "description": "The cookie 'session' set by / is missing the Secure attribute.",
+      "why_it_matters": "Without Secure, the browser also sends the cookie over plain HTTP, so a network attacker can intercept the session.",
+      "evidence": [
+        "Set-Cookie on / for cookie 'session': Secure attribute absent"
+      ],
+      "recommendation": "Add the Secure attribute so the cookie is only sent over HTTPS.",
+      "location": "/",
+      "fingerprint": "c0503cd858160a2ae413d30a06aa3897e524dd342eb48dbdd7d21bd36bd8a8cc",
+      "evidence_hash": "922dc79ae221d719"
+    },
+    {
+      "rule_id": "CKI-002",
+      "title": "Cookie missing HttpOnly attribute: session",
+      "category": "cookies",
+      "severity": "medium",
+      "confidence": "high",
+      "description": "The cookie 'session' set by / is missing the HttpOnly attribute.",
+      "why_it_matters": "Client-side JavaScript can read a cookie without HttpOnly; an XSS flaw could steal the session.",
+      "evidence": [
+        "Set-Cookie on / for cookie 'session': HttpOnly attribute absent"
+      ],
+      "recommendation": "Add the HttpOnly attribute so client-side scripts cannot read the cookie.",
+      "location": "/",
+      "fingerprint": "d12b6d58ce17b433a1da8ccc2d516f59d36a552bb2b7fbafdad8d0c94610d62c",
+      "evidence_hash": "08d6d0cb4b6e9215"
+    },
+    {
+      "rule_id": "CSP-001",
+      "title": "CSP allows unsafe-inline scripts",
+      "category": "csp",
+      "severity": "medium",
+      "confidence": "high",
+      "description": "GET / -> Content-Security-Policy script-src includes 'unsafe-inline'.",
+      "why_it_matters": "The policy allows inline scripts and event handlers, which removes most of the XSS protection a CSP is meant to give.",
+      "evidence": [
+        "script-src includes 'unsafe-inline'"
+      ],
+      "recommendation": "Remove 'unsafe-inline' and use nonces or hashes for legitimate inline scripts.",
+      "location": "/",
+      "fingerprint": "dc733d20c3c45d3ed34fc72686addcf8bfdab46f5339fc28b7b6bc4760d50dd7",
+      "evidence_hash": "78ebdfbab285d269"
+    },
+    {
+      "rule_id": "TLS-001",
+      "title": "HTTPS not available",
+      "category": "tls",
+      "severity": "medium",
+      "confidence": "high",
+      "description": "Could not establish a TLS connection to 127.0.0.1:8013: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1006)",
+      "why_it_matters": "Without HTTPS, all traffic \u2014 including credentials \u2014 is transmitted in plaintext.",
+      "evidence": [
+        "TLS handshake to 127.0.0.1:8013 failed"
+      ],
+      "recommendation": "Enable TLS on the server and redirect HTTP traffic to HTTPS.",
+      "location": null,
+      "fingerprint": "f85cd7fea7c4997f13fd8dc593d7cbaf65ae0735522a210c22de7ee09d8d1485",
+      "evidence_hash": "053d6bc32eb05143"
+    },
+    {
+      "rule_id": "CKI-003",
+      "title": "Cookie missing SameSite attribute: session",
+      "category": "cookies",
+      "severity": "low",
+      "confidence": "high",
+      "description": "The cookie 'session' set by / is missing the SameSite attribute.",
+      "why_it_matters": "Without SameSite, browsers may attach the cookie to cross-site requests, which weakens CSRF defences.",
+      "evidence": [
+        "Set-Cookie on / for cookie 'session': SameSite attribute absent"
+      ],
+      "recommendation": "Set SameSite=Lax or Strict (or add Secure when SameSite=None is required).",
+      "location": "/",
+      "fingerprint": "3e0d1ae05157dec1e2ea6af885a77fe671be0726f0144837bcd50c2f348f4984",
+      "evidence_hash": "085736e283bd3cc0"
+    },
+    {
+      "rule_id": "COR-002",
+      "title": "CORS wildcard allows any origin",
+      "category": "cors",
+      "severity": "low",
+      "confidence": "high",
+      "description": "GET / -> Access-Control-Allow-Origin: * allows any website to read this response (without credentials).",
+      "why_it_matters": "Public data may be fine, but wildcard CORS removes control over which sites can read responses and can expose data behind a network boundary.",
+      "evidence": [
+        "Access-Control-Allow-Origin: *"
+      ],
+      "recommendation": "Restrict Access-Control-Allow-Origin to explicit trusted origins, or confirm the endpoint is intentionally public.",
+      "location": "/",
+      "fingerprint": "bf0265b3223fb1481f75d51328b08bed99916dcd5ef7505878fd6a0410a0b8b6",
+      "evidence_hash": "5e48024b4b0b93c9"
+    },
+    {
+      "rule_id": "HST-001",
+      "title": "HSTS max-age is too short for preload",
+      "category": "hsts",
+      "severity": "low",
+      "confidence": "high",
+      "description": "GET / -> Strict-Transport-Security max-age=3600 (preload needs 31536000).",
+      "why_it_matters": "Short HSTS lifetimes leave a gap before the browser learns the HTTPS-only policy again, and they block preload eligibility.",
+      "evidence": [
+        "Strict-Transport-Security: max-age=3600"
+      ],
+      "recommendation": "Set max-age to at least 31536000 seconds (for example max-age=63072000; includeSubDomains; preload).",
+      "location": "/",
+      "fingerprint": "cada165f2fcc0e777d2b1b57838108ead51b616960925487df2b8ccf797e5dc2",
+      "evidence_hash": "f11fddc42e48053c"
+    },
+    {
+      "rule_id": "HST-002",
+      "title": "HSTS lacks includeSubDomains",
+      "category": "hsts",
+      "severity": "info",
+      "confidence": "high",
+      "description": "GET / -> Strict-Transport-Security has no includeSubDomains directive.",
+      "why_it_matters": "Subdomains remain unprotected by HSTS, and the policy is not eligible for browser preload lists.",
+      "evidence": [
+        "Strict-Transport-Security: includeSubDomains directive absent"
+      ],
+      "recommendation": "Add includeSubDomains after confirming every subdomain supports HTTPS.",
+      "location": "/",
+      "fingerprint": "fbd1172c79207bde1fd6ca556f69cdbe8de778f7c3534f57036621a69ba2b604",
+      "evidence_hash": "6d7e8bf9f2c55eea"
+    },
+    {
+      "rule_id": "HST-003",
+      "title": "HSTS lacks the preload directive",
+      "category": "hsts",
+      "severity": "info",
+      "confidence": "high",
+      "description": "GET / -> Strict-Transport-Security has no preload directive.",
+      "why_it_matters": "Without preload, the first visit can still be intercepted before the browser sees the HSTS header. Preload is an opt-in commitment, so review it before adding.",
+      "evidence": [
+        "Strict-Transport-Security: preload directive absent"
+      ],
+      "recommendation": "Add preload only when every subdomain supports HTTPS, then submit the domain to the HSTS preload list.",
+      "location": "/",
+      "fingerprint": "e64f27ad1397456b23c21daf98b324a669298e3fe2b0d8f33b5fcbe763fb5e90",
+      "evidence_hash": "fa89bafc31469e2f"
+    },
+    {
+      "rule_id": "HTP-003",
+      "title": "Web server software disclosed (with version)",
+      "category": "http",
+      "severity": "info",
+      "confidence": "high",
+      "description": "The server disclosed its software via the Server header: 'Python/3.11.9'.",
+      "why_it_matters": "Version numbers help attackers identify known vulnerabilities. Even without a version, the software name narrows the attack surface.",
+      "evidence": [
+        "Server: Python/3.11.9"
+      ],
+      "recommendation": "Remove the 'Server' response header (or disable the framework option that adds it) to reduce information disclosure.",
+      "location": null,
+      "fingerprint": "c3769c1051631bec04e6054460715db48a7978aa1c4a9dc45fd17a7f2aaf468e",
+      "evidence_hash": "9c5ad659ba44d445"
+    },
+    {
+      "rule_id": "SEC-001",
+      "title": "security.txt not found",
+      "category": "security_txt",
+      "severity": "info",
+      "confidence": "high",
+      "description": "GET /.well-known/security.txt on 127.0.0.1 did not return a security.txt file.",
+      "why_it_matters": "security.txt tells researchers how to report vulnerabilities. Its absence is common and not a vulnerability, but it leaves reporters without a defined contact path.",
+      "evidence": [
+        "GET /.well-known/security.txt -> not found"
+      ],
+      "recommendation": "Publish /.well-known/security.txt with a Contact field and a future Expires date (RFC 9116), or confirm a different disclosure process.",
+      "location": "/.well-known/security.txt",
+      "fingerprint": "a085b3c5d52c95c28049688fe6a53e5169cd4599dd0e2c3217baa462b5b3337d",
+      "evidence_hash": "b7aed79052922a83"
+    }
+  ],
+  "scope": {
+    "scope": "private-allowed"
+  }
+}

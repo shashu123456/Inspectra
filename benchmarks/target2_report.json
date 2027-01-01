@@ -1,20 +1,30 @@
 {
+  "schema_version": "1.1",
   "tool": "inspectra",
-  "version": "2.3.2",
+  "version": "2.10.0",
   "target": "http://127.0.0.1:8002",
-  "started_at": "2026-11-19T14:26:13.161851+00:00",
-  "started_at_ist": "2026-11-19 19:56:13 IST",
+  "started_at": "2027-01-01T18:10:16.395041+00:00",
+  "started_at_ist": "2027-01-01 23:40:16 IST",
   "timezone_display": "Asia/Kolkata (UTC+05:30)",
-  "finished_at": "2026-11-19T14:26:14.031088+00:00",
-  "duration_seconds": 0.869237,
+  "finished_at": "2027-01-01T18:10:17.708115+00:00",
+  "duration_seconds": 1.313074,
   "posture_score": 61.6,
   "grade": "D",
+  "checks_run": 12,
+  "checks_skipped": [],
   "summary": {
-    "total": 3,
-    "info": 1,
+    "total": 5,
+    "info": 3,
     "low": 0,
     "medium": 2,
     "high": 0
+  },
+  "summary_by_category": {
+    "hsts": 1,
+    "http": 1,
+    "security_headers": 1,
+    "security_txt": 1,
+    "tls": 1
   },
   "findings": [
     {
@@ -26,26 +36,12 @@
       "description": "The Content-Security-Policy response header was not present on 127.0.0.1.",
       "why_it_matters": "CSP restricts which resources a page may load, sharply reducing the impact of cross-site scripting (XSS) and injection attacks.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> Content-Security-Policy header not present in the HTTP response"
       ],
       "recommendation": "Add a Content-Security-Policy header with explicit source allowlists (start with default-src 'self' and tighten over time).",
-      "fingerprint": "603b5e0db157ece653b13deb17a562313a9a3b3910a7ffa83baaac282f45c531",
-      "evidence_hash": "42f70c2ac6396335"
-    },
-    {
-      "rule_id": "HTP-003",
-      "title": "Web server software disclosed (with version)",
-      "category": "http",
-      "severity": "info",
-      "confidence": "high",
-      "description": "The server disclosed its software via the Server header: 'Python/3.11.9'.",
-      "why_it_matters": "Version numbers help attackers identify known vulnerabilities. Even without a version, the software name narrows the attack surface.",
-      "evidence": [
-        "Server: Python/3.11.9"
-      ],
-      "recommendation": "Remove the 'Server' response header (or disable the framework option that adds it) to reduce information disclosure.",
-      "fingerprint": "11e633d73332badde5481a3c3ffc4510c63ba0c612b6ed07a0690724a24c13a5",
-      "evidence_hash": "9c5ad659ba44d445"
+      "location": null,
+      "fingerprint": "71aa24916554c82dfbbbbefea2f52d3428c1521f4b696a5781bef1e6b0cfad7f",
+      "evidence_hash": "2cf97371f5d7988e"
     },
     {
       "rule_id": "TLS-001",
@@ -59,8 +55,57 @@
         "TLS handshake to 127.0.0.1:8002 failed"
       ],
       "recommendation": "Enable TLS on the server and redirect HTTP traffic to HTTPS.",
+      "location": null,
       "fingerprint": "ec1973b2ee02dc3a35cb233a02acd2fed7688a9c073b734b38b313cb7645d98f",
       "evidence_hash": "9b4bfc8e994a53fc"
+    },
+    {
+      "rule_id": "HST-003",
+      "title": "HSTS lacks the preload directive",
+      "category": "hsts",
+      "severity": "info",
+      "confidence": "high",
+      "description": "GET / -> Strict-Transport-Security has no preload directive.",
+      "why_it_matters": "Without preload, the first visit can still be intercepted before the browser sees the HSTS header. Preload is an opt-in commitment, so review it before adding.",
+      "evidence": [
+        "Strict-Transport-Security: preload directive absent"
+      ],
+      "recommendation": "Add preload only when every subdomain supports HTTPS, then submit the domain to the HSTS preload list.",
+      "location": "/",
+      "fingerprint": "5d4f2a0f46869a64404af8e8dd14fd4099666a824532cf96b747823fb34a4d8d",
+      "evidence_hash": "fa89bafc31469e2f"
+    },
+    {
+      "rule_id": "HTP-003",
+      "title": "Web server software disclosed (with version)",
+      "category": "http",
+      "severity": "info",
+      "confidence": "high",
+      "description": "The server disclosed its software via the Server header: 'Python/3.11.9'.",
+      "why_it_matters": "Version numbers help attackers identify known vulnerabilities. Even without a version, the software name narrows the attack surface.",
+      "evidence": [
+        "Server: Python/3.11.9"
+      ],
+      "recommendation": "Remove the 'Server' response header (or disable the framework option that adds it) to reduce information disclosure.",
+      "location": null,
+      "fingerprint": "11e633d73332badde5481a3c3ffc4510c63ba0c612b6ed07a0690724a24c13a5",
+      "evidence_hash": "9c5ad659ba44d445"
+    },
+    {
+      "rule_id": "SEC-001",
+      "title": "security.txt not found",
+      "category": "security_txt",
+      "severity": "info",
+      "confidence": "high",
+      "description": "GET /.well-known/security.txt on 127.0.0.1 did not return a security.txt file.",
+      "why_it_matters": "security.txt tells researchers how to report vulnerabilities. Its absence is common and not a vulnerability, but it leaves reporters without a defined contact path.",
+      "evidence": [
+        "GET /.well-known/security.txt -> not found"
+      ],
+      "recommendation": "Publish /.well-known/security.txt with a Contact field and a future Expires date (RFC 9116), or confirm a different disclosure process.",
+      "location": "/.well-known/security.txt",
+      "fingerprint": "9fec52f5722045a4ad30857af9ebdc50218e51fead6a20a93e0d52c29de6aeab",
+      "evidence_hash": "b7aed79052922a83"
     }
   ],
   "scope": {

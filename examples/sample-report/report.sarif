@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "Inspectra",
-          "version": "2.4.0",
+          "version": "2.10.0",
           "informationUri": "https://github.com/shashu123456/inspectra",
           "rules": [
             {
@@ -440,6 +440,33 @@
                 ],
                 "security-severity": "0.5"
               }
+            },
+            {
+              "id": "SEC-001",
+              "name": "SEC-001",
+              "shortDescription": {
+                "text": "security.txt not found"
+              },
+              "fullDescription": {
+                "text": "security.txt tells researchers how to report vulnerabilities. Its absence is common and not a vulnerability, but it leaves reporters without a defined contact path."
+              },
+              "help": {
+                "text": "security.txt tells researchers how to report vulnerabilities. Its absence is common and not a vulnerability, but it leaves reporters without a defined contact path.\n\nRecommendation: Publish /.well-known/security.txt with a Contact field and a future Expires date (RFC 9116), or confirm a different disclosure process.",
+                "markdown": "security.txt tells researchers how to report vulnerabilities. Its absence is common and not a vulnerability, but it leaves reporters without a defined contact path.\n\n**Recommendation:** Publish /.well-known/security.txt with a Contact field and a future Expires date (RFC 9116), or confirm a different disclosure process.\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#sec-001)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#sec-001",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "confidence": "high",
+                "category": "security_txt",
+                "tags": [
+                  "security",
+                  "security_txt"
+                ],
+                "security-severity": "0.5"
+              }
             }
           ]
         }
@@ -457,7 +484,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "http://127.0.0.1:7591/"
+                  "uri": "http://127.0.0.1:35282/"
                 },
                 "region": {
                   "startLine": 1,
@@ -496,7 +523,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "http://127.0.0.1:7591/"
+                  "uri": "http://127.0.0.1:35282/"
                 },
                 "region": {
                   "startLine": 1,
@@ -535,7 +562,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "http://127.0.0.1:7591/"
+                  "uri": "http://127.0.0.1:35282/"
                 },
                 "region": {
                   "startLine": 1,
@@ -574,7 +601,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "http://127.0.0.1:7591/"
+                  "uri": "http://127.0.0.1:35282/"
                 },
                 "region": {
                   "startLine": 1,
@@ -613,7 +640,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "http://127.0.0.1:7591/"
+                  "uri": "http://127.0.0.1:35282/"
                 },
                 "region": {
                   "startLine": 1,
@@ -652,19 +679,19 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "http://127.0.0.1:7591/"
+                  "uri": "http://127.0.0.1:35282/"
                 },
                 "region": {
                   "startLine": 1,
                   "snippet": {
-                    "text": "TLS handshake to 127.0.0.1:7591 failed"
+                    "text": "TLS handshake to 127.0.0.1:35282 failed"
                   }
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "inspectraEvidenceHash/v1": "4523c1bdda4fa7ef"
+            "inspectraEvidenceHash/v1": "cbdd4fae844cd2b3"
           },
           "fixes": [
             {
@@ -676,7 +703,7 @@
           "properties": {
             "confidence": "high",
             "category": "tls",
-            "evidenceHash": "4523c1bdda4fa7ef"
+            "evidenceHash": "cbdd4fae844cd2b3"
           }
         },
         {
@@ -691,7 +718,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "http://127.0.0.1:7591/"
+                  "uri": "http://127.0.0.1:35282/"
                 },
                 "region": {
                   "startLine": 1,
@@ -730,7 +757,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "http://127.0.0.1:7591/"
+                  "uri": "http://127.0.0.1:35282/"
                 },
                 "region": {
                   "startLine": 1,
@@ -769,7 +796,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "http://127.0.0.1:7591/"
+                  "uri": "http://127.0.0.1:35282/"
                 },
                 "region": {
                   "startLine": 1,
@@ -808,7 +835,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "http://127.0.0.1:7591/"
+                  "uri": "http://127.0.0.1:35282/"
                 },
                 "region": {
                   "startLine": 1,
@@ -847,7 +874,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "http://127.0.0.1:7591/"
+                  "uri": "http://127.0.0.1:35282/"
                 },
                 "region": {
                   "startLine": 1,
@@ -886,7 +913,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "http://127.0.0.1:7591/"
+                  "uri": "http://127.0.0.1:35282/"
                 },
                 "region": {
                   "startLine": 1,
@@ -925,7 +952,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "http://127.0.0.1:7591/"
+                  "uri": "http://127.0.0.1:35282/"
                 },
                 "region": {
                   "startLine": 1,
@@ -964,7 +991,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "http://127.0.0.1:7591/"
+                  "uri": "http://127.0.0.1:35282/"
                 },
                 "region": {
                   "startLine": 1,
@@ -1042,7 +1069,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "http://127.0.0.1:7591/"
+                  "uri": "http://127.0.0.1:35282/"
                 },
                 "region": {
                   "startLine": 1,
@@ -1067,6 +1094,45 @@
             "confidence": "high",
             "category": "security_headers",
             "evidenceHash": "5654a4be9bf82297"
+          }
+        },
+        {
+          "ruleId": "SEC-001",
+          "ruleIndex": 16,
+          "level": "note",
+          "message": {
+            "text": "security.txt not found",
+            "markdown": "security.txt tells researchers how to report vulnerabilities. Its absence is common and not a vulnerability, but it leaves reporters without a defined contact path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/.well-known/security.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "GET /.well-known/security.txt -> not found"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "b7aed79052922a83"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Publish /.well-known/security.txt with a Contact field and a future Expires date (RFC 9116), or confirm a different disclosure process."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "high",
+            "category": "security_txt",
+            "evidenceHash": "b7aed79052922a83"
           }
         }
       ],

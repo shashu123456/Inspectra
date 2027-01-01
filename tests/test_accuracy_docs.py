@@ -107,14 +107,15 @@ def test_no_12_lab_targets_claim() -> None:
 
 
 def test_all_12_targets_accounted() -> None:
-    """All 12 target numbers must be accounted for as measured or not_measured."""
+    """All lab target numbers must be accounted for as measured or not_measured."""
     md = DOCS_OUTPUT.read_text(encoding="utf-8")
     not_measured_path = ROOT / "benchmarks" / "not_measured.json"
     not_measured = json.loads(not_measured_path.read_text(encoding="utf-8"))
 
     measured = {p.stem for p in GROUND_TRUTH_DIR.glob("*.json")}
     not_measured_targets = set(not_measured.keys())
-    all_targets = {f"target{i}" for i in range(1, 13)}
+    max_target = max(int(t.replace("target", "")) for t in measured | not_measured_targets)
+    all_targets = {f"target{i}" for i in range(1, max_target + 1)}
 
     assert measured | not_measured_targets == all_targets, (
         f"Missing targets: {all_targets - (measured | not_measured_targets)}"

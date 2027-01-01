@@ -1,20 +1,30 @@
 {
+  "schema_version": "1.1",
   "tool": "inspectra",
-  "version": "2.3.2",
+  "version": "2.10.0",
   "target": "http://127.0.0.1:8010",
-  "started_at": "2026-11-19T14:25:36.421135+00:00",
-  "started_at_ist": "2026-11-19 19:55:36 IST",
+  "started_at": "2027-01-01T18:08:27.375260+00:00",
+  "started_at_ist": "2027-01-01 23:38:27 IST",
   "timezone_display": "Asia/Kolkata (UTC+05:30)",
-  "finished_at": "2026-11-19T14:25:37.549263+00:00",
-  "duration_seconds": 1.128128,
+  "finished_at": "2027-01-01T18:08:28.705345+00:00",
+  "duration_seconds": 1.330085,
   "posture_score": 4.0,
   "grade": "F",
+  "checks_run": 12,
+  "checks_skipped": [],
   "summary": {
-    "total": 10,
-    "info": 2,
+    "total": 11,
+    "info": 3,
     "low": 4,
     "medium": 4,
     "high": 0
+  },
+  "summary_by_category": {
+    "http": 1,
+    "robots": 1,
+    "security_headers": 7,
+    "security_txt": 1,
+    "tls": 1
   },
   "findings": [
     {
@@ -26,11 +36,12 @@
       "description": "The Strict-Transport-Security response header was not present on 127.0.0.1.",
       "why_it_matters": "HSTS tells browsers to only connect over HTTPS for a set period, protecting users from protocol-downgrade and cookie-hijacking attacks.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> Strict-Transport-Security header not present in the HTTP response"
       ],
       "recommendation": "Set Strict-Transport-Security: max-age=31536000; includeSubDomains on every HTTPS response.",
-      "fingerprint": "35984f4c158c2558d2d995af700c56204de2c2d3410d7f5f2aa6feb110665747",
-      "evidence_hash": "42f70c2ac6396335"
+      "location": null,
+      "fingerprint": "e81713a720b620d5fefe523dcf9da96b18b0b8b3d7fdfa67f2200b173aebd1f6",
+      "evidence_hash": "15361958abb846bb"
     },
     {
       "rule_id": "HDR-002",
@@ -41,11 +52,12 @@
       "description": "The Content-Security-Policy response header was not present on 127.0.0.1.",
       "why_it_matters": "CSP restricts which resources a page may load, sharply reducing the impact of cross-site scripting (XSS) and injection attacks.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> Content-Security-Policy header not present in the HTTP response"
       ],
       "recommendation": "Add a Content-Security-Policy header with explicit source allowlists (start with default-src 'self' and tighten over time).",
-      "fingerprint": "284eeec4d77f1f8ee5d2bb89b5b6a6ff8733226dc83fe0bcddee888111a0178c",
-      "evidence_hash": "42f70c2ac6396335"
+      "location": null,
+      "fingerprint": "0e50af7289aa1b447bd2c25a9a5358e0ab5589a7874b227a60811f0f108792f8",
+      "evidence_hash": "2cf97371f5d7988e"
     },
     {
       "rule_id": "HDR-003",
@@ -56,11 +68,28 @@
       "description": "The X-Frame-Options response header was not present on 127.0.0.1.",
       "why_it_matters": "Without clickjacking protection an attacker can embed the page in a transparent iframe and trick users into unintended actions.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> X-Frame-Options header not present in the HTTP response"
       ],
       "recommendation": "Set X-Frame-Options: DENY (or SAMEORIGIN if framing by same-origin pages is required).",
-      "fingerprint": "d1fc645e186dfe4e278bfa721dee09d0680fc20db2bf85eb24094df57c14850e",
-      "evidence_hash": "42f70c2ac6396335"
+      "location": null,
+      "fingerprint": "73c5aa9391b4c34bd22f82419dd4bd2158bd3c69982810ac895faae547768293",
+      "evidence_hash": "2cd9779314881e45"
+    },
+    {
+      "rule_id": "TLS-001",
+      "title": "HTTPS not available",
+      "category": "tls",
+      "severity": "medium",
+      "confidence": "high",
+      "description": "Could not establish a TLS connection to 127.0.0.1:8010: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1006)",
+      "why_it_matters": "Without HTTPS, all traffic \u2014 including credentials \u2014 is transmitted in plaintext.",
+      "evidence": [
+        "TLS handshake to 127.0.0.1:8010 failed"
+      ],
+      "recommendation": "Enable TLS on the server and redirect HTTP traffic to HTTPS.",
+      "location": null,
+      "fingerprint": "2c80cdf98906d74ad3ece336de2a8afe7d543778b801aba1aebe490f11795c96",
+      "evidence_hash": "8d073e58545e06c6"
     },
     {
       "rule_id": "HDR-004",
@@ -71,11 +100,12 @@
       "description": "The X-Content-Type-Options response header was not present on 127.0.0.1.",
       "why_it_matters": "Without nosniff, browsers may guess the MIME type of a response, which can turn an upload into an executable script.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> X-Content-Type-Options header not present in the HTTP response"
       ],
       "recommendation": "Set X-Content-Type-Options: nosniff on all responses.",
-      "fingerprint": "6eba3f9c3963fd2285a3d0d473a964281d7c5da07bf85b0a62f368cf80b9f672",
-      "evidence_hash": "42f70c2ac6396335"
+      "location": null,
+      "fingerprint": "cc4c3bff3b7611d8e1761dd034e9601c3042dff84f1faada727b9511fe152a7a",
+      "evidence_hash": "d8417ceba33aa97e"
     },
     {
       "rule_id": "HDR-005",
@@ -86,11 +116,12 @@
       "description": "The Referrer-Policy response header was not present on 127.0.0.1.",
       "why_it_matters": "Referrer-Policy controls how much of the previous URL is leaked to other sites, protecting sensitive query strings and paths.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> Referrer-Policy header not present in the HTTP response"
       ],
       "recommendation": "Set Referrer-Policy: strict-origin-when-cross-origin (or no-referrer for highly sensitive applications).",
-      "fingerprint": "26fe825e5263863f0ec1d28b842f813d4a12b73dbead5c206a26dbe06c3e927a",
-      "evidence_hash": "42f70c2ac6396335"
+      "location": null,
+      "fingerprint": "ec8d0cd87313ddb693f1ba667553f9eccd0d9c19bf45ce7fa5c8d5aace821e04",
+      "evidence_hash": "2cfb929fabf2aa40"
     },
     {
       "rule_id": "HDR-006",
@@ -101,11 +132,12 @@
       "description": "The Permissions-Policy response header was not present on 127.0.0.1.",
       "why_it_matters": "Permissions-Policy restricts which browser features (camera, microphone, geolocation) a page and its frames may use.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> Permissions-Policy header not present in the HTTP response"
       ],
       "recommendation": "Set Permissions-Policy with a restrictive default, e.g. Permissions-Policy: camera=(), microphone=(), geolocation=().",
-      "fingerprint": "dfe4972408d73fa2891d1232636937144c2ba4e808e6d553257d2e940830e390",
-      "evidence_hash": "42f70c2ac6396335"
+      "location": null,
+      "fingerprint": "06a7e00c9bd54efc05c14514872fcdee7992fc32c72dd0ca3ad23ffd3b78d4ae",
+      "evidence_hash": "b69d2faccfb0cb3b"
     },
     {
       "rule_id": "HDR-007",
@@ -116,11 +148,12 @@
       "description": "The Cross-Origin-Resource-Policy response header was not present on 127.0.0.1.",
       "why_it_matters": "CORP stops other origins from loading this site's resources, reducing cross-origin data leakage.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> Cross-Origin-Resource-Policy header not present in the HTTP response"
       ],
       "recommendation": "Set Cross-Origin-Resource-Policy: same-origin unless cross-origin embedding is explicitly required.",
-      "fingerprint": "837dc730d0f2eb250edfde6adc70eafb62c1a759eece2295f3cbc283b07c71c9",
-      "evidence_hash": "42f70c2ac6396335"
+      "location": null,
+      "fingerprint": "fa5f8f9db658da8a54d9cb775e47cf8ed9f2edff91b978212017738b626d8c3e",
+      "evidence_hash": "3fcecac8e9d38e6a"
     },
     {
       "rule_id": "HTP-003",
@@ -134,6 +167,7 @@
         "Server: Python/3.11.9"
       ],
       "recommendation": "Remove the 'Server' response header (or disable the framework option that adds it) to reduce information disclosure.",
+      "location": null,
       "fingerprint": "03e153a025025fd435ae4bc5006826eb6b3c1399193e28f8999765374c96338b",
       "evidence_hash": "9c5ad659ba44d445"
     },
@@ -150,23 +184,25 @@
         "/private/config"
       ],
       "recommendation": "Review the disallowed paths: sensitive content should be protected by authentication, not just robots.txt.",
+      "location": null,
       "fingerprint": "c8f158ec42d30b7e6871a7ca07164cf18106150cfe017034e53c6cf1ee7e7400",
       "evidence_hash": "014d8c17bc65ba9f"
     },
     {
-      "rule_id": "TLS-001",
-      "title": "HTTPS not available",
-      "category": "tls",
-      "severity": "medium",
+      "rule_id": "SEC-001",
+      "title": "security.txt not found",
+      "category": "security_txt",
+      "severity": "info",
       "confidence": "high",
-      "description": "Could not establish a TLS connection to 127.0.0.1:8010: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1006)",
-      "why_it_matters": "Without HTTPS, all traffic \u2014 including credentials \u2014 is transmitted in plaintext.",
+      "description": "GET /.well-known/security.txt on 127.0.0.1 did not return a security.txt file.",
+      "why_it_matters": "security.txt tells researchers how to report vulnerabilities. Its absence is common and not a vulnerability, but it leaves reporters without a defined contact path.",
       "evidence": [
-        "TLS handshake to 127.0.0.1:8010 failed"
+        "GET /.well-known/security.txt -> not found"
       ],
-      "recommendation": "Enable TLS on the server and redirect HTTP traffic to HTTPS.",
-      "fingerprint": "2c80cdf98906d74ad3ece336de2a8afe7d543778b801aba1aebe490f11795c96",
-      "evidence_hash": "8d073e58545e06c6"
+      "recommendation": "Publish /.well-known/security.txt with a Contact field and a future Expires date (RFC 9116), or confirm a different disclosure process.",
+      "location": "/.well-known/security.txt",
+      "fingerprint": "b9465ad0d12eaf9e7696ba9a6997e6a149617bd56445c8f28f18bb4f99dbb8c1",
+      "evidence_hash": "b7aed79052922a83"
     }
   ],
   "scope": {

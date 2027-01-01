@@ -25,6 +25,10 @@
     {
       "id": "FPR-001",
       "reason": "no fingerprint match"
+    },
+    {
+      "id": "SEC-001",
+      "reason": "security.txt not published on lab target (informational)"
     }
   ]
 }

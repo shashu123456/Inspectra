@@ -1,0 +1,1144 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Inspectra",
+          "version": "2.10.0",
+          "informationUri": "https://github.com/shashu123456/inspectra",
+          "rules": [
+            {
+              "id": "CKI-001",
+              "name": "CKI-001",
+              "shortDescription": {
+                "text": "Cookie missing Secure attribute: session"
+              },
+              "fullDescription": {
+                "text": "Without Secure, the browser also sends the cookie over plain HTTP, so a network attacker can intercept the session."
+              },
+              "help": {
+                "text": "Without Secure, the browser also sends the cookie over plain HTTP, so a network attacker can intercept the session.\n\nRecommendation: Add the Secure attribute so the cookie is only sent over HTTPS.",
+                "markdown": "Without Secure, the browser also sends the cookie over plain HTTP, so a network attacker can intercept the session.\n\n**Recommendation:** Add the Secure attribute so the cookie is only sent over HTTPS.\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#cki-001)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#cki-001",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "confidence": "high",
+                "category": "cookies",
+                "tags": [
+                  "security",
+                  "cookies"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "CKI-002",
+              "name": "CKI-002",
+              "shortDescription": {
+                "text": "Cookie missing HttpOnly attribute: session"
+              },
+              "fullDescription": {
+                "text": "Client-side JavaScript can read a cookie without HttpOnly; an XSS flaw could steal the session."
+              },
+              "help": {
+                "text": "Client-side JavaScript can read a cookie without HttpOnly; an XSS flaw could steal the session.\n\nRecommendation: Add the HttpOnly attribute so client-side scripts cannot read the cookie.",
+                "markdown": "Client-side JavaScript can read a cookie without HttpOnly; an XSS flaw could steal the session.\n\n**Recommendation:** Add the HttpOnly attribute so client-side scripts cannot read the cookie.\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#cki-002)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#cki-002",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "confidence": "high",
+                "category": "cookies",
+                "tags": [
+                  "security",
+                  "cookies"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "HDR-001",
+              "name": "HDR-001",
+              "shortDescription": {
+                "text": "Missing security header: Strict-Transport-Security"
+              },
+              "fullDescription": {
+                "text": "HSTS tells browsers to only connect over HTTPS for a set period, protecting users from protocol-downgrade and cookie-hijacking attacks."
+              },
+              "help": {
+                "text": "HSTS tells browsers to only connect over HTTPS for a set period, protecting users from protocol-downgrade and cookie-hijacking attacks.\n\nRecommendation: Set Strict-Transport-Security: max-age=31536000; includeSubDomains on every HTTPS response.",
+                "markdown": "HSTS tells browsers to only connect over HTTPS for a set period, protecting users from protocol-downgrade and cookie-hijacking attacks.\n\n**Recommendation:** Set Strict-Transport-Security: max-age=31536000; includeSubDomains on every HTTPS response.\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-001)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-001",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "confidence": "medium",
+                "category": "security_headers",
+                "tags": [
+                  "security",
+                  "security_headers"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "HDR-002",
+              "name": "HDR-002",
+              "shortDescription": {
+                "text": "Missing security header: Content-Security-Policy"
+              },
+              "fullDescription": {
+                "text": "CSP restricts which resources a page may load, sharply reducing the impact of cross-site scripting (XSS) and injection attacks."
+              },
+              "help": {
+                "text": "CSP restricts which resources a page may load, sharply reducing the impact of cross-site scripting (XSS) and injection attacks.\n\nRecommendation: Add a Content-Security-Policy header with explicit source allowlists (start with default-src 'self' and tighten over time).",
+                "markdown": "CSP restricts which resources a page may load, sharply reducing the impact of cross-site scripting (XSS) and injection attacks.\n\n**Recommendation:** Add a Content-Security-Policy header with explicit source allowlists (start with default-src 'self' and tighten over time).\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-002)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-002",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "confidence": "medium",
+                "category": "security_headers",
+                "tags": [
+                  "security",
+                  "security_headers"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "HDR-003",
+              "name": "HDR-003",
+              "shortDescription": {
+                "text": "Missing security header: X-Frame-Options"
+              },
+              "fullDescription": {
+                "text": "Without clickjacking protection an attacker can embed the page in a transparent iframe and trick users into unintended actions."
+              },
+              "help": {
+                "text": "Without clickjacking protection an attacker can embed the page in a transparent iframe and trick users into unintended actions.\n\nRecommendation: Set X-Frame-Options: DENY (or SAMEORIGIN if framing by same-origin pages is required).",
+                "markdown": "Without clickjacking protection an attacker can embed the page in a transparent iframe and trick users into unintended actions.\n\n**Recommendation:** Set X-Frame-Options: DENY (or SAMEORIGIN if framing by same-origin pages is required).\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-003)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-003",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "confidence": "medium",
+                "category": "security_headers",
+                "tags": [
+                  "security",
+                  "security_headers"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "TLS-001",
+              "name": "TLS-001",
+              "shortDescription": {
+                "text": "HTTPS not available"
+              },
+              "fullDescription": {
+                "text": "Without HTTPS, all traffic \u2014 including credentials \u2014 is transmitted in plaintext."
+              },
+              "help": {
+                "text": "Without HTTPS, all traffic \u2014 including credentials \u2014 is transmitted in plaintext.\n\nRecommendation: Enable TLS on the server and redirect HTTP traffic to HTTPS.",
+                "markdown": "Without HTTPS, all traffic \u2014 including credentials \u2014 is transmitted in plaintext.\n\n**Recommendation:** Enable TLS on the server and redirect HTTP traffic to HTTPS.\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#tls-001)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#tls-001",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "confidence": "high",
+                "category": "tls",
+                "tags": [
+                  "security",
+                  "tls"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "CKI-003",
+              "name": "CKI-003",
+              "shortDescription": {
+                "text": "Cookie missing SameSite attribute: session"
+              },
+              "fullDescription": {
+                "text": "Without SameSite, browsers may attach the cookie to cross-site requests, which weakens CSRF defences."
+              },
+              "help": {
+                "text": "Without SameSite, browsers may attach the cookie to cross-site requests, which weakens CSRF defences.\n\nRecommendation: Set SameSite=Lax or Strict (or add Secure when SameSite=None is required).",
+                "markdown": "Without SameSite, browsers may attach the cookie to cross-site requests, which weakens CSRF defences.\n\n**Recommendation:** Set SameSite=Lax or Strict (or add Secure when SameSite=None is required).\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#cki-003)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#cki-003",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "confidence": "high",
+                "category": "cookies",
+                "tags": [
+                  "security",
+                  "cookies"
+                ],
+                "security-severity": "2.5"
+              }
+            },
+            {
+              "id": "HDR-004",
+              "name": "HDR-004",
+              "shortDescription": {
+                "text": "Missing security header: X-Content-Type-Options"
+              },
+              "fullDescription": {
+                "text": "Without nosniff, browsers may guess the MIME type of a response, which can turn an upload into an executable script."
+              },
+              "help": {
+                "text": "Without nosniff, browsers may guess the MIME type of a response, which can turn an upload into an executable script.\n\nRecommendation: Set X-Content-Type-Options: nosniff on all responses.",
+                "markdown": "Without nosniff, browsers may guess the MIME type of a response, which can turn an upload into an executable script.\n\n**Recommendation:** Set X-Content-Type-Options: nosniff on all responses.\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-004)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-004",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "confidence": "medium",
+                "category": "security_headers",
+                "tags": [
+                  "security",
+                  "security_headers"
+                ],
+                "security-severity": "2.5"
+              }
+            },
+            {
+              "id": "HDR-005",
+              "name": "HDR-005",
+              "shortDescription": {
+                "text": "Missing security header: Referrer-Policy"
+              },
+              "fullDescription": {
+                "text": "Referrer-Policy controls how much of the previous URL is leaked to other sites, protecting sensitive query strings and paths."
+              },
+              "help": {
+                "text": "Referrer-Policy controls how much of the previous URL is leaked to other sites, protecting sensitive query strings and paths.\n\nRecommendation: Set Referrer-Policy: strict-origin-when-cross-origin (or no-referrer for highly sensitive applications).",
+                "markdown": "Referrer-Policy controls how much of the previous URL is leaked to other sites, protecting sensitive query strings and paths.\n\n**Recommendation:** Set Referrer-Policy: strict-origin-when-cross-origin (or no-referrer for highly sensitive applications).\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-005)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-005",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "confidence": "medium",
+                "category": "security_headers",
+                "tags": [
+                  "security",
+                  "security_headers"
+                ],
+                "security-severity": "2.5"
+              }
+            },
+            {
+              "id": "HDR-006",
+              "name": "HDR-006",
+              "shortDescription": {
+                "text": "Missing security header: Permissions-Policy"
+              },
+              "fullDescription": {
+                "text": "Permissions-Policy restricts which browser features (camera, microphone, geolocation) a page and its frames may use."
+              },
+              "help": {
+                "text": "Permissions-Policy restricts which browser features (camera, microphone, geolocation) a page and its frames may use.\n\nRecommendation: Set Permissions-Policy with a restrictive default, e.g. Permissions-Policy: camera=(), microphone=(), geolocation=().",
+                "markdown": "Permissions-Policy restricts which browser features (camera, microphone, geolocation) a page and its frames may use.\n\n**Recommendation:** Set Permissions-Policy with a restrictive default, e.g. Permissions-Policy: camera=(), microphone=(), geolocation=().\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-006)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-006",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "confidence": "medium",
+                "category": "security_headers",
+                "tags": [
+                  "security",
+                  "security_headers"
+                ],
+                "security-severity": "2.5"
+              }
+            },
+            {
+              "id": "HDR-007",
+              "name": "HDR-007",
+              "shortDescription": {
+                "text": "Missing security header: Cross-Origin-Resource-Policy"
+              },
+              "fullDescription": {
+                "text": "CORP stops other origins from loading this site's resources, reducing cross-origin data leakage."
+              },
+              "help": {
+                "text": "CORP stops other origins from loading this site's resources, reducing cross-origin data leakage.\n\nRecommendation: Set Cross-Origin-Resource-Policy: same-origin unless cross-origin embedding is explicitly required.",
+                "markdown": "CORP stops other origins from loading this site's resources, reducing cross-origin data leakage.\n\n**Recommendation:** Set Cross-Origin-Resource-Policy: same-origin unless cross-origin embedding is explicitly required.\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-007)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-007",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "confidence": "medium",
+                "category": "security_headers",
+                "tags": [
+                  "security",
+                  "security_headers"
+                ],
+                "security-severity": "2.5"
+              }
+            },
+            {
+              "id": "FPR-001",
+              "name": "FPR-001",
+              "shortDescription": {
+                "text": "Technologies identified"
+              },
+              "fullDescription": {
+                "text": "Known technologies help prioritize patching and reveal the stack an attacker would study first."
+              },
+              "help": {
+                "text": "Known technologies help prioritize patching and reveal the stack an attacker would study first.\n\nRecommendation: Keep all identified components patched and disable version disclosure where possible.",
+                "markdown": "Known technologies help prioritize patching and reveal the stack an attacker would study first.\n\n**Recommendation:** Keep all identified components patched and disable version disclosure where possible.\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#fpr-001)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#fpr-001",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "confidence": "medium",
+                "category": "fingerprinting",
+                "tags": [
+                  "security",
+                  "fingerprinting"
+                ],
+                "security-severity": "0.5"
+              }
+            },
+            {
+              "id": "HTP-003",
+              "name": "HTP-003",
+              "shortDescription": {
+                "text": "Web server software disclosed (with version)"
+              },
+              "fullDescription": {
+                "text": "Version numbers help attackers identify known vulnerabilities. Even without a version, the software name narrows the attack surface."
+              },
+              "help": {
+                "text": "Version numbers help attackers identify known vulnerabilities. Even without a version, the software name narrows the attack surface.\n\nRecommendation: Remove the 'Server' response header (or disable the framework option that adds it) to reduce information disclosure.",
+                "markdown": "Version numbers help attackers identify known vulnerabilities. Even without a version, the software name narrows the attack surface.\n\n**Recommendation:** Remove the 'Server' response header (or disable the framework option that adds it) to reduce information disclosure.\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#htp-003)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#htp-003",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "confidence": "high",
+                "category": "http",
+                "tags": [
+                  "security",
+                  "http"
+                ],
+                "security-severity": "0.5"
+              }
+            },
+            {
+              "id": "ROB-002",
+              "name": "ROB-002",
+              "shortDescription": {
+                "text": "robots.txt disallows crawler access to paths"
+              },
+              "fullDescription": {
+                "text": "Disallowed paths are excluded from search engines, not from attackers. Anything listed here should be reviewed for exposure."
+              },
+              "help": {
+                "text": "Disallowed paths are excluded from search engines, not from attackers. Anything listed here should be reviewed for exposure.\n\nRecommendation: Review the disallowed paths: sensitive content should be protected by authentication, not just robots.txt.",
+                "markdown": "Disallowed paths are excluded from search engines, not from attackers. Anything listed here should be reviewed for exposure.\n\n**Recommendation:** Review the disallowed paths: sensitive content should be protected by authentication, not just robots.txt.\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#rob-002)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#rob-002",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "confidence": "high",
+                "category": "robots",
+                "tags": [
+                  "security",
+                  "robots"
+                ],
+                "security-severity": "0.5"
+              }
+            },
+            {
+              "id": "ROB-003",
+              "name": "ROB-003",
+              "shortDescription": {
+                "text": "Sitemap referenced in robots.txt"
+              },
+              "fullDescription": {
+                "text": "Sitemaps expose the site structure to crawlers (and to anyone reading robots.txt)."
+              },
+              "help": {
+                "text": "Sitemaps expose the site structure to crawlers (and to anyone reading robots.txt).\n\nRecommendation: Confirm the sitemap does not list sensitive or unpublished URLs.",
+                "markdown": "Sitemaps expose the site structure to crawlers (and to anyone reading robots.txt).\n\n**Recommendation:** Confirm the sitemap does not list sensitive or unpublished URLs.\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#rob-003)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#rob-003",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "confidence": "high",
+                "category": "robots",
+                "tags": [
+                  "security",
+                  "robots"
+                ],
+                "security-severity": "0.5"
+              }
+            },
+            {
+              "id": "HDR-008",
+              "name": "HDR-008",
+              "shortDescription": {
+                "text": "Header should be removed: X-Powered-By"
+              },
+              "fullDescription": {
+                "text": "The X-Powered-By header reveals the framework and often its version, giving attackers a head start on known vulnerabilities."
+              },
+              "help": {
+                "text": "The X-Powered-By header reveals the framework and often its version, giving attackers a head start on known vulnerabilities.\n\nRecommendation: Remove the 'X-Powered-By' response header (or disable the framework option that adds it) to reduce information disclosure.",
+                "markdown": "The X-Powered-By header reveals the framework and often its version, giving attackers a head start on known vulnerabilities.\n\n**Recommendation:** Remove the 'X-Powered-By' response header (or disable the framework option that adds it) to reduce information disclosure.\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-008)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#hdr-008",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "confidence": "high",
+                "category": "security_headers",
+                "tags": [
+                  "security",
+                  "security_headers"
+                ],
+                "security-severity": "0.5"
+              }
+            },
+            {
+              "id": "SEC-001",
+              "name": "SEC-001",
+              "shortDescription": {
+                "text": "security.txt not found"
+              },
+              "fullDescription": {
+                "text": "security.txt tells researchers how to report vulnerabilities. Its absence is common and not a vulnerability, but it leaves reporters without a defined contact path."
+              },
+              "help": {
+                "text": "security.txt tells researchers how to report vulnerabilities. Its absence is common and not a vulnerability, but it leaves reporters without a defined contact path.\n\nRecommendation: Publish /.well-known/security.txt with a Contact field and a future Expires date (RFC 9116), or confirm a different disclosure process.",
+                "markdown": "security.txt tells researchers how to report vulnerabilities. Its absence is common and not a vulnerability, but it leaves reporters without a defined contact path.\n\n**Recommendation:** Publish /.well-known/security.txt with a Contact field and a future Expires date (RFC 9116), or confirm a different disclosure process.\n\n[Rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#sec-001)"
+              },
+              "helpUri": "https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md#sec-001",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "confidence": "high",
+                "category": "security_txt",
+                "tags": [
+                  "security",
+                  "security_txt"
+                ],
+                "security-severity": "0.5"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CKI-001",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Cookie missing Secure attribute: session",
+            "markdown": "Without Secure, the browser also sends the cookie over plain HTTP, so a network attacker can intercept the session."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "Set-Cookie on / for cookie 'session': Secure attribute absent"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "922dc79ae221d719"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Add the Secure attribute so the cookie is only sent over HTTPS."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "high",
+            "category": "cookies",
+            "evidenceHash": "922dc79ae221d719"
+          }
+        },
+        {
+          "ruleId": "CKI-002",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "Cookie missing HttpOnly attribute: session",
+            "markdown": "Client-side JavaScript can read a cookie without HttpOnly; an XSS flaw could steal the session."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "Set-Cookie on / for cookie 'session': HttpOnly attribute absent"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "08d6d0cb4b6e9215"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Add the HttpOnly attribute so client-side scripts cannot read the cookie."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "high",
+            "category": "cookies",
+            "evidenceHash": "08d6d0cb4b6e9215"
+          }
+        },
+        {
+          "ruleId": "HDR-001",
+          "ruleIndex": 2,
+          "level": "warning",
+          "message": {
+            "text": "Missing security header: Strict-Transport-Security",
+            "markdown": "HSTS tells browsers to only connect over HTTPS for a set period, protecting users from protocol-downgrade and cookie-hijacking attacks."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "GET / -> Strict-Transport-Security header not present in the HTTP response"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "15361958abb846bb"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Set Strict-Transport-Security: max-age=31536000; includeSubDomains on every HTTPS response."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "medium",
+            "category": "security_headers",
+            "evidenceHash": "15361958abb846bb"
+          }
+        },
+        {
+          "ruleId": "HDR-002",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "Missing security header: Content-Security-Policy",
+            "markdown": "CSP restricts which resources a page may load, sharply reducing the impact of cross-site scripting (XSS) and injection attacks."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "GET / -> Content-Security-Policy header not present in the HTTP response"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "2cf97371f5d7988e"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Add a Content-Security-Policy header with explicit source allowlists (start with default-src 'self' and tighten over time)."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "medium",
+            "category": "security_headers",
+            "evidenceHash": "2cf97371f5d7988e"
+          }
+        },
+        {
+          "ruleId": "HDR-003",
+          "ruleIndex": 4,
+          "level": "warning",
+          "message": {
+            "text": "Missing security header: X-Frame-Options",
+            "markdown": "Without clickjacking protection an attacker can embed the page in a transparent iframe and trick users into unintended actions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "GET / -> X-Frame-Options header not present in the HTTP response"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "2cd9779314881e45"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Set X-Frame-Options: DENY (or SAMEORIGIN if framing by same-origin pages is required)."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "medium",
+            "category": "security_headers",
+            "evidenceHash": "2cd9779314881e45"
+          }
+        },
+        {
+          "ruleId": "TLS-001",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "HTTPS not available",
+            "markdown": "Without HTTPS, all traffic \u2014 including credentials \u2014 is transmitted in plaintext."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "TLS handshake to 127.0.0.1:35282 failed"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "cbdd4fae844cd2b3"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Enable TLS on the server and redirect HTTP traffic to HTTPS."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "high",
+            "category": "tls",
+            "evidenceHash": "cbdd4fae844cd2b3"
+          }
+        },
+        {
+          "ruleId": "CKI-003",
+          "ruleIndex": 6,
+          "level": "note",
+          "message": {
+            "text": "Cookie missing SameSite attribute: session",
+            "markdown": "Without SameSite, browsers may attach the cookie to cross-site requests, which weakens CSRF defences."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "Set-Cookie on / for cookie 'session': SameSite attribute absent"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "085736e283bd3cc0"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Set SameSite=Lax or Strict (or add Secure when SameSite=None is required)."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "high",
+            "category": "cookies",
+            "evidenceHash": "085736e283bd3cc0"
+          }
+        },
+        {
+          "ruleId": "HDR-004",
+          "ruleIndex": 7,
+          "level": "note",
+          "message": {
+            "text": "Missing security header: X-Content-Type-Options",
+            "markdown": "Without nosniff, browsers may guess the MIME type of a response, which can turn an upload into an executable script."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "GET / -> X-Content-Type-Options header not present in the HTTP response"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "d8417ceba33aa97e"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Set X-Content-Type-Options: nosniff on all responses."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "medium",
+            "category": "security_headers",
+            "evidenceHash": "d8417ceba33aa97e"
+          }
+        },
+        {
+          "ruleId": "HDR-005",
+          "ruleIndex": 8,
+          "level": "note",
+          "message": {
+            "text": "Missing security header: Referrer-Policy",
+            "markdown": "Referrer-Policy controls how much of the previous URL is leaked to other sites, protecting sensitive query strings and paths."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "GET / -> Referrer-Policy header not present in the HTTP response"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "2cfb929fabf2aa40"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Set Referrer-Policy: strict-origin-when-cross-origin (or no-referrer for highly sensitive applications)."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "medium",
+            "category": "security_headers",
+            "evidenceHash": "2cfb929fabf2aa40"
+          }
+        },
+        {
+          "ruleId": "HDR-006",
+          "ruleIndex": 9,
+          "level": "note",
+          "message": {
+            "text": "Missing security header: Permissions-Policy",
+            "markdown": "Permissions-Policy restricts which browser features (camera, microphone, geolocation) a page and its frames may use."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "GET / -> Permissions-Policy header not present in the HTTP response"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "b69d2faccfb0cb3b"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Set Permissions-Policy with a restrictive default, e.g. Permissions-Policy: camera=(), microphone=(), geolocation=()."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "medium",
+            "category": "security_headers",
+            "evidenceHash": "b69d2faccfb0cb3b"
+          }
+        },
+        {
+          "ruleId": "HDR-007",
+          "ruleIndex": 10,
+          "level": "note",
+          "message": {
+            "text": "Missing security header: Cross-Origin-Resource-Policy",
+            "markdown": "CORP stops other origins from loading this site's resources, reducing cross-origin data leakage."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "GET / -> Cross-Origin-Resource-Policy header not present in the HTTP response"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "3fcecac8e9d38e6a"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Set Cross-Origin-Resource-Policy: same-origin unless cross-origin embedding is explicitly required."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "medium",
+            "category": "security_headers",
+            "evidenceHash": "3fcecac8e9d38e6a"
+          }
+        },
+        {
+          "ruleId": "FPR-001",
+          "ruleIndex": 11,
+          "level": "note",
+          "message": {
+            "text": "Technologies identified",
+            "markdown": "Known technologies help prioritize patching and reveal the stack an attacker would study first."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "Server: Werkzeug/3.1.6 Python/3.11.9, nginx/1.24.0"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "b40dfe461ac83edb"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Keep all identified components patched and disable version disclosure where possible."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "medium",
+            "category": "fingerprinting",
+            "evidenceHash": "b40dfe461ac83edb"
+          }
+        },
+        {
+          "ruleId": "HTP-003",
+          "ruleIndex": 12,
+          "level": "note",
+          "message": {
+            "text": "Web server software disclosed (with version)",
+            "markdown": "Version numbers help attackers identify known vulnerabilities. Even without a version, the software name narrows the attack surface."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "Server: Werkzeug/3.1.6 Python/3.11.9, nginx/1.24.0"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "c10508b607f3fa1c"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Remove the 'Server' response header (or disable the framework option that adds it) to reduce information disclosure."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "high",
+            "category": "http",
+            "evidenceHash": "c10508b607f3fa1c"
+          }
+        },
+        {
+          "ruleId": "ROB-002",
+          "ruleIndex": 13,
+          "level": "note",
+          "message": {
+            "text": "robots.txt disallows crawler access to paths",
+            "markdown": "Disallowed paths are excluded from search engines, not from attackers. Anything listed here should be reviewed for exposure."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "/admin"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "9b9666c429831760"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Review the disallowed paths: sensitive content should be protected by authentication, not just robots.txt."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "high",
+            "category": "robots",
+            "evidenceHash": "9b9666c429831760"
+          }
+        },
+        {
+          "ruleId": "ROB-003",
+          "ruleIndex": 14,
+          "level": "note",
+          "message": {
+            "text": "Sitemap referenced in robots.txt",
+            "markdown": "Sitemaps expose the site structure to crawlers (and to anyone reading robots.txt)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://example.com/sitemap.xml"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "https://example.com/sitemap.xml"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "2011e91a432176f6"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Confirm the sitemap does not list sensitive or unpublished URLs."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "high",
+            "category": "robots",
+            "evidenceHash": "2011e91a432176f6"
+          }
+        },
+        {
+          "ruleId": "HDR-008",
+          "ruleIndex": 15,
+          "level": "note",
+          "message": {
+            "text": "Header should be removed: X-Powered-By",
+            "markdown": "The X-Powered-By header reveals the framework and often its version, giving attackers a head start on known vulnerabilities."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "X-Powered-By: PHP/7.4.3"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "5654a4be9bf82297"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Remove the 'X-Powered-By' response header (or disable the framework option that adds it) to reduce information disclosure."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "high",
+            "category": "security_headers",
+            "evidenceHash": "5654a4be9bf82297"
+          }
+        },
+        {
+          "ruleId": "SEC-001",
+          "ruleIndex": 16,
+          "level": "note",
+          "message": {
+            "text": "security.txt not found",
+            "markdown": "security.txt tells researchers how to report vulnerabilities. Its absence is common and not a vulnerability, but it leaves reporters without a defined contact path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:35282/.well-known/security.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "GET /.well-known/security.txt -> not found"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "inspectraEvidenceHash/v1": "b7aed79052922a83"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Publish /.well-known/security.txt with a Contact field and a future Expires date (RFC 9116), or confirm a different disclosure process."
+              }
+            }
+          ],
+          "properties": {
+            "confidence": "high",
+            "category": "security_txt",
+            "evidenceHash": "b7aed79052922a83"
+          }
+        }
+      ],
+      "properties": {
+        "scope": "private-allowed"
+      }
+    }
+  ]
+}

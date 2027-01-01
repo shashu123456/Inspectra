@@ -1,20 +1,31 @@
 {
+  "schema_version": "1.1",
   "tool": "inspectra",
-  "version": "2.3.2",
+  "version": "2.10.0",
   "target": "http://127.0.0.1:8003",
-  "started_at": "2026-11-19T14:26:22.258045+00:00",
-  "started_at_ist": "2026-11-19 19:56:22 IST",
+  "started_at": "2027-01-01T18:10:36.031006+00:00",
+  "started_at_ist": "2027-01-01 23:40:36 IST",
   "timezone_display": "Asia/Kolkata (UTC+05:30)",
-  "finished_at": "2026-11-19T14:26:23.274122+00:00",
-  "duration_seconds": 1.016077,
-  "posture_score": 61.6,
-  "grade": "D",
+  "finished_at": "2027-01-01T18:10:37.520307+00:00",
+  "duration_seconds": 1.489301,
+  "posture_score": 49.6,
+  "grade": "F",
+  "checks_run": 12,
+  "checks_skipped": [],
   "summary": {
-    "total": 3,
-    "info": 1,
-    "low": 0,
+    "total": 6,
+    "info": 3,
+    "low": 1,
     "medium": 2,
     "high": 0
+  },
+  "summary_by_category": {
+    "csp": 1,
+    "hsts": 1,
+    "http": 1,
+    "security_headers": 1,
+    "security_txt": 1,
+    "tls": 1
   },
   "findings": [
     {
@@ -26,26 +37,12 @@
       "description": "The X-Frame-Options response header was not present on 127.0.0.1.",
       "why_it_matters": "Without clickjacking protection an attacker can embed the page in a transparent iframe and trick users into unintended actions.",
       "evidence": [
-        "Header not present in the HTTP response"
+        "GET / -> X-Frame-Options header not present in the HTTP response"
       ],
       "recommendation": "Set X-Frame-Options: DENY (or SAMEORIGIN if framing by same-origin pages is required).",
-      "fingerprint": "3797905b3f72b077ea3a79a4da6e4e950d73c8d1d65e15250e4efc9c29f4b372",
-      "evidence_hash": "42f70c2ac6396335"
-    },
-    {
-      "rule_id": "HTP-003",
-      "title": "Web server software disclosed (with version)",
-      "category": "http",
-      "severity": "info",
-      "confidence": "high",
-      "description": "The server disclosed its software via the Server header: 'Python/3.11.9'.",
-      "why_it_matters": "Version numbers help attackers identify known vulnerabilities. Even without a version, the software name narrows the attack surface.",
-      "evidence": [
-        "Server: Python/3.11.9"
-      ],
-      "recommendation": "Remove the 'Server' response header (or disable the framework option that adds it) to reduce information disclosure.",
-      "fingerprint": "30679ee48ce9f4730482ed8d55ac91513b6a09fb9fb50a362ddb2c4491cd4a71",
-      "evidence_hash": "9c5ad659ba44d445"
+      "location": null,
+      "fingerprint": "397b1165898392ba0162d12a748f33149f731bb53f337f6c137f92dc7781c3af",
+      "evidence_hash": "2cd9779314881e45"
     },
     {
       "rule_id": "TLS-001",
@@ -59,8 +56,73 @@
         "TLS handshake to 127.0.0.1:8003 failed"
       ],
       "recommendation": "Enable TLS on the server and redirect HTTP traffic to HTTPS.",
+      "location": null,
       "fingerprint": "6f1559c953755e5bbbbae1de06fd0bc3b167d298f2a2e5bb70aa1c51389f3185",
       "evidence_hash": "fce8ba60a0c87b85"
+    },
+    {
+      "rule_id": "CSP-005",
+      "title": "CSP has no frame-ancestors and X-Frame-Options is absent",
+      "category": "csp",
+      "severity": "low",
+      "confidence": "high",
+      "description": "GET / -> no frame-ancestors directive and no X-Frame-Options header.",
+      "why_it_matters": "Without either control, other sites may embed this page in a frame and trick users (clickjacking).",
+      "evidence": [
+        "frame-ancestors absent; X-Frame-Options absent"
+      ],
+      "recommendation": "Add frame-ancestors 'none' (or 'self') to the CSP.",
+      "location": "/",
+      "fingerprint": "66b0c3adaaee67cfaaca01754d707f435bf186713edeed565102a51e855997ac",
+      "evidence_hash": "dbf120b543372275"
+    },
+    {
+      "rule_id": "HST-003",
+      "title": "HSTS lacks the preload directive",
+      "category": "hsts",
+      "severity": "info",
+      "confidence": "high",
+      "description": "GET / -> Strict-Transport-Security has no preload directive.",
+      "why_it_matters": "Without preload, the first visit can still be intercepted before the browser sees the HSTS header. Preload is an opt-in commitment, so review it before adding.",
+      "evidence": [
+        "Strict-Transport-Security: preload directive absent"
+      ],
+      "recommendation": "Add preload only when every subdomain supports HTTPS, then submit the domain to the HSTS preload list.",
+      "location": "/",
+      "fingerprint": "4c2e580b6be9f90df478aa16f7c4220bd5cf2a3b87c8b891e84adbf9714d3177",
+      "evidence_hash": "fa89bafc31469e2f"
+    },
+    {
+      "rule_id": "HTP-003",
+      "title": "Web server software disclosed (with version)",
+      "category": "http",
+      "severity": "info",
+      "confidence": "high",
+      "description": "The server disclosed its software via the Server header: 'Python/3.11.9'.",
+      "why_it_matters": "Version numbers help attackers identify known vulnerabilities. Even without a version, the software name narrows the attack surface.",
+      "evidence": [
+        "Server: Python/3.11.9"
+      ],
+      "recommendation": "Remove the 'Server' response header (or disable the framework option that adds it) to reduce information disclosure.",
+      "location": null,
+      "fingerprint": "30679ee48ce9f4730482ed8d55ac91513b6a09fb9fb50a362ddb2c4491cd4a71",
+      "evidence_hash": "9c5ad659ba44d445"
+    },
+    {
+      "rule_id": "SEC-001",
+      "title": "security.txt not found",
+      "category": "security_txt",
+      "severity": "info",
+      "confidence": "high",
+      "description": "GET /.well-known/security.txt on 127.0.0.1 did not return a security.txt file.",
+      "why_it_matters": "security.txt tells researchers how to report vulnerabilities. Its absence is common and not a vulnerability, but it leaves reporters without a defined contact path.",
+      "evidence": [
+        "GET /.well-known/security.txt -> not found"
+      ],
+      "recommendation": "Publish /.well-known/security.txt with a Contact field and a future Expires date (RFC 9116), or confirm a different disclosure process.",
+      "location": "/.well-known/security.txt",
+      "fingerprint": "c165eb6edf3734c8a35034e505811d131f6b7678a5a25dea3ae9f7c1b9e6c373",
+      "evidence_hash": "b7aed79052922a83"
     }
   ],
   "scope": {

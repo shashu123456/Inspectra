@@ -122,6 +122,26 @@ services:
     networks:
       - bench
 
+  target13:
+    image: python:3.11-slim
+    ports:
+      - "8013:8013"
+    volumes:
+      - ./targets/target13:/app:ro
+    command: python /app/server.py
+    networks:
+      - bench
+
+  target14:
+    image: python:3.11-slim
+    ports:
+      - "8014:8014"
+    volumes:
+      - ./targets/target14:/app:ro
+    command: python /app/server.py
+    networks:
+      - bench
+
 networks:
   bench:
     driver: bridge

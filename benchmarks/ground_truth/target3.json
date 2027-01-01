@@ -3,7 +3,8 @@
   "audited_by": "manual review of lab/targets/target3/server.py",
   "in_scope": [
     "HDR-003",
-    "TLS-001"
+    "TLS-001",
+    "CSP-005"
   ],
   "out_of_scope": [],
   "expected_absent": [
@@ -18,6 +19,14 @@
     {
       "id": "HDR-002",
       "reason": "Scanner false positive - CSP present"
+    },
+    {
+      "id": "SEC-001",
+      "reason": "security.txt not published on lab target (informational)"
+    },
+    {
+      "id": "HST-003",
+      "reason": "HSTS present without preload directive (preload is opt-in; informational)"
     }
   ]
 }

@@ -2,61 +2,132 @@
   "target1": {
     "name": "Missing HSTS",
     "port": 8001,
-    "expected_findings": ["HDR-001", "HTP-003", "PRT-003"]
+    "expected_findings": [
+      "HDR-001",
+      "HTP-003",
+      "PRT-003"
+    ]
   },
   "target2": {
     "name": "Missing CSP",
     "port": 8002,
-    "expected_findings": ["HDR-002", "HTP-003", "PRT-003"]
+    "expected_findings": [
+      "HDR-002",
+      "HTP-003",
+      "PRT-003"
+    ]
   },
   "target3": {
     "name": "Missing X-Frame-Options",
     "port": 8003,
-    "expected_findings": ["HDR-003", "HTP-003", "PRT-003"]
+    "expected_findings": [
+      "HDR-003",
+      "HTP-003",
+      "PRT-003",
+      "CSP-005"
+    ]
   },
   "target4": {
     "name": "Self-signed certificate",
     "port": 8004,
-    "expected_findings": ["TLS-001", "HTP-003", "PRT-003"]
+    "expected_findings": [
+      "TLS-001",
+      "HTP-003",
+      "PRT-003"
+    ]
   },
   "target5": {
     "name": "TLS 1.0 enabled",
     "port": 8005,
-    "expected_findings": ["TLS-002", "HTP-003", "PRT-003"]
+    "expected_findings": [
+      "TLS-002",
+      "HTP-003",
+      "PRT-003"
+    ]
   },
   "target6": {
     "name": "Server banner disclosure",
     "port": 8006,
-    "expected_findings": ["HTP-003", "PRT-003"]
+    "expected_findings": [
+      "HTP-003",
+      "PRT-003"
+    ]
   },
   "target7": {
     "name": "Exposed .git directory",
     "port": 8007,
-    "expected_findings": ["DIR-001", "HTP-003", "PRT-003"]
+    "expected_findings": [
+      "DIR-001",
+      "HTP-003",
+      "PRT-003"
+    ]
   },
   "target8": {
     "name": "Directory listing enabled",
     "port": 8008,
-    "expected_findings": ["DIR-001", "HTP-003", "PRT-003"]
+    "expected_findings": [
+      "DIR-001",
+      "HTP-003",
+      "PRT-003"
+    ]
   },
   "target9": {
     "name": "Open port 3306",
     "port": 8009,
-    "expected_findings": ["PRT-003", "HTP-003"]
+    "expected_findings": [
+      "PRT-003",
+      "HTP-003"
+    ]
   },
   "target10": {
     "name": "robots.txt with secret path",
     "port": 8010,
-    "expected_findings": ["ROB-002", "HTP-003", "PRT-003"]
+    "expected_findings": [
+      "ROB-002",
+      "HTP-003",
+      "PRT-003"
+    ]
   },
   "target11": {
     "name": "Default page fingerprint",
     "port": 8011,
-    "expected_findings": ["FP-001", "HTP-003", "PRT-003"]
+    "expected_findings": [
+      "FP-001",
+      "HTP-003",
+      "PRT-003"
+    ]
   },
   "target12": {
     "name": "Verbose error messages",
     "port": 8012,
-    "expected_findings": ["HTP-004", "HTP-003", "PRT-003"]
+    "expected_findings": [
+      "HTP-004",
+      "HTP-003",
+      "PRT-003"
+    ]
+  },
+  "target13": {
+    "name": "Weak cookie/CSP/HSTS/CORS, no security.txt",
+    "port": 8013,
+    "expected_findings": [
+      "CKI-001",
+      "CKI-002",
+      "CKI-003",
+      "CSP-001",
+      "HST-001",
+      "COR-002",
+      "SEC-001",
+      "TLS-001"
+    ]
+  },
+  "target14": {
+    "name": "Hardened headers, preload-ready HSTS, valid security.txt",
+    "port": 8014,
+    "expected_findings": [
+      "TLS-001",
+      "CKI-001",
+      "CSP-001",
+      "SEC-001"
+    ]
   }
 }

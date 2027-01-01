@@ -28,12 +28,12 @@
 <section class="proof">
   <h2>Measured, not marketed</h2>
   <div class="grid">
-    <article><strong>49/49</strong><span>in-scope recall across 8 measured lab targets</span></article>
+    <article><strong>61/61</strong><span>in-scope recall across 10 measured lab targets</span></article>
     <article><strong>100%</strong><span>precision · 0 unexplained false positives</span></article>
-    <article><strong>241</strong><span>tests passing · 90% coverage</span></article>
+    <article><strong>284</strong><span>tests passing · 91% coverage</span></article>
     <article><strong>4</strong><span>report formats · JSON, Markdown, HTML, SARIF</span></article>
   </div>
-  <p class="note">Four additional lab targets are present but not measured on this platform. <a href="https://github.com/shashu123456/Inspectra/blob/main/docs/RESULTS.md">Full results</a>.</p>
+  <p class="note">Ten of the 14 lab targets are measured on this platform; four additional lab targets are present but not measured. <a href="https://github.com/shashu123456/Inspectra/blob/main/docs/RESULTS.md">Full results</a>.</p>
 </section>
 
 <section class="pipeline">
@@ -45,25 +45,27 @@
   <h2>One command, four outputs</h2>
   <pre><code>$ inspectra scan http://127.0.0.1:8001 --yes --skip-ports --allow-private --authorized --format html
 Scan complete - 127.0.0.1
-Target: 127.0.0.1 - http://127.0.0.1:7591
+Target: 127.0.0.1 - http://127.0.0.1:35282
 Posture: 0.0 / 100 - F
 MEDIUM findings: 6
 LOW findings: 5
-INFO findings: 5
-Checks run: 8
+INFO findings: 6
+Checks run: 12
 
 Sev     Rule      Title                                       Where
 -------------------------------------------------------------------
 MEDIUM  CKI-001   Cookie missing Secure attribute: session    /
 MEDIUM  CKI-002   Cookie missing HttpOnly attribute:          /
 MEDIUM  HDR-001   Missing security header:                    GET / ->
-MEDIUM  TLS-001   HTTPS not available                         TLS handshake to 127.0.0.1:7591
-LOW     CKI-003   Cookie missing SameSite attribute:          /</code></pre>
+MEDIUM  TLS-001   HTTPS not available                         TLS handshake to 127.0.0.1:35282
+LOW     CKI-003   Cookie missing SameSite attribute:          /
+INFO    SEC-001   security.txt not found                      /.well-known/security.txt</code></pre>
 </section>
 
 <section class="links">
   <h2>Dig deeper</h2>
   <ul>
+    <li><a href="report.html">Sample report (HTML)</a> · <a href="report.md">Markdown</a> · <a href="report.json">JSON</a> · <a href="report.sarif">SARIF</a></li>
     <li><a href="https://github.com/shashu123456/Inspectra/blob/main/docs/RESULTS.md">Results and sample output</a></li>
     <li><a href="https://github.com/shashu123456/Inspectra/blob/main/docs/accuracy.md">Accuracy benchmark</a></li>
     <li><a href="https://github.com/shashu123456/Inspectra/blob/main/docs/EVIDENCE.md">Evidence log</a></li>

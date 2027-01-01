@@ -57,6 +57,11 @@ def run(target: Target, context: ScanContext) -> list[Finding]:
         return []
     if response.status_code >= 400 or not response.text.strip():
         return [_missing(target)]
+    content_type = (response.headers.get("content-type") or "").lower()
+    if content_type and not content_type.startswith("text/plain"):
+        # A catch-all HTML page (SPA fallback, lab servers) is not a valid
+        # security.txt file, so report it as missing rather than malformed.
+        return [_missing(target)]
     return _audit(response.text)
 
 

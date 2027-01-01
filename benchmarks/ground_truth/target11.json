@@ -25,6 +25,10 @@
     {
       "id": "ROB-002",
       "reason": "no robots.txt served"
+    },
+    {
+      "id": "SEC-001",
+      "reason": "security.txt not published on lab target (informational)"
     }
   ]
 }

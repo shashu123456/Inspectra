@@ -41,6 +41,16 @@ Cookie sets `SameSite=None`, which allows the cookie on cross-site requests.
 The finding notes whether `Secure` is present; a missing `Secure` also emits
 `CKI-001`.
 
+### CKI-005
+
+Browsers reject `__Secure-` cookies without `Secure`; the prefix promises
+HTTPS-only delivery.
+
+### CKI-006
+
+`__Host-` cookies must be `Secure`, use `Path=/` and set no `Domain`. The
+evidence names the failed rule and never includes the cookie value.
+
 ## CSP (`csp`, passive, v2.5.0)
 
 | Rule | Severity | What it means | Fix |
@@ -109,16 +119,6 @@ turn that intent into data exposure.
 
 A wildcard lets any website read the response (without credentials). This is
 fine for intentionally public data but removes origin control elsewhere.
-
-### CKI-005
-
-Browsers reject `__Secure-` cookies without `Secure`; the prefix promises
-HTTPS-only delivery.
-
-### CKI-006
-
-`__Host-` cookies must be `Secure`, use `Path=/` and set no `Domain`. The
-evidence names the failed rule and never includes the cookie value.
 
 ## security.txt (`security_txt`, v2.9.0, one GET)
 

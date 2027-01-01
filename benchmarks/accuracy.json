@@ -1,10 +1,10 @@
 {
   "overall": {
-    "in_scope_expected": 49,
-    "in_scope_found": 49,
+    "in_scope_expected": 61,
+    "in_scope_found": 61,
     "in_scope_missed": 0,
-    "emitted_total": 58,
-    "justified_absent": 9,
+    "emitted_total": 82,
+    "justified_absent": 21,
     "unexplained": 0,
     "fp": 0,
     "recall": 1.0,
@@ -16,8 +16,8 @@
       "in_scope_expected": 2,
       "in_scope_found": 2,
       "in_scope_missed": 0,
-      "emitted_total": 3,
-      "justified_absent": 1,
+      "emitted_total": 4,
+      "justified_absent": 2,
       "unexplained": 0,
       "fp": 0,
       "recall": 1.0,
@@ -30,6 +30,7 @@
       "found_ids": [
         "HDR-001",
         "HTP-003",
+        "SEC-001",
         "TLS-001"
       ],
       "out_of_scope": [],
@@ -45,6 +46,10 @@
         {
           "id": "HDR-006",
           "reason": "Scanner false positive - header present"
+        },
+        {
+          "id": "SEC-001",
+          "reason": "security.txt not published on lab target (informational)"
         }
       ],
       "server_responding": true,
@@ -54,8 +59,8 @@
       "in_scope_expected": 9,
       "in_scope_found": 9,
       "in_scope_missed": 0,
-      "emitted_total": 10,
-      "justified_absent": 1,
+      "emitted_total": 11,
+      "justified_absent": 2,
       "unexplained": 0,
       "fp": 0,
       "recall": 1.0,
@@ -82,6 +87,7 @@
         "HDR-007",
         "HTP-003",
         "ROB-002",
+        "SEC-001",
         "TLS-001"
       ],
       "out_of_scope": [],
@@ -97,6 +103,10 @@
         {
           "id": "FPR-001",
           "reason": "no fingerprint match"
+        },
+        {
+          "id": "SEC-001",
+          "reason": "security.txt not published on lab target (informational)"
         }
       ],
       "server_responding": true,
@@ -106,8 +116,8 @@
       "in_scope_expected": 9,
       "in_scope_found": 9,
       "in_scope_missed": 0,
-      "emitted_total": 10,
-      "justified_absent": 1,
+      "emitted_total": 11,
+      "justified_absent": 2,
       "unexplained": 0,
       "fp": 0,
       "recall": 1.0,
@@ -134,6 +144,7 @@
         "HDR-006",
         "HDR-007",
         "HTP-003",
+        "SEC-001",
         "TLS-001"
       ],
       "out_of_scope": [],
@@ -149,6 +160,10 @@
         {
           "id": "ROB-002",
           "reason": "no robots.txt served"
+        },
+        {
+          "id": "SEC-001",
+          "reason": "security.txt not published on lab target (informational)"
         }
       ],
       "server_responding": true,
@@ -158,8 +173,8 @@
       "in_scope_expected": 9,
       "in_scope_found": 9,
       "in_scope_missed": 0,
-      "emitted_total": 10,
-      "justified_absent": 1,
+      "emitted_total": 11,
+      "justified_absent": 2,
       "unexplained": 0,
       "fp": 0,
       "recall": 1.0,
@@ -186,6 +201,7 @@
         "HDR-007",
         "HTP-003",
         "HTP-005",
+        "SEC-001",
         "TLS-001"
       ],
       "out_of_scope": [],
@@ -201,6 +217,84 @@
         {
           "id": "DNS-003",
           "reason": "no MX record on IP literal"
+        },
+        {
+          "id": "SEC-001",
+          "reason": "security.txt not published on lab target (informational)"
+        }
+      ],
+      "server_responding": true,
+      "not_measured": false
+    },
+    "target13": {
+      "in_scope_expected": 10,
+      "in_scope_found": 10,
+      "in_scope_missed": 0,
+      "emitted_total": 11,
+      "justified_absent": 1,
+      "unexplained": 0,
+      "fp": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "deterministic": true,
+      "in_scope": [
+        "CKI-001",
+        "CKI-002",
+        "CKI-003",
+        "COR-002",
+        "CSP-001",
+        "HST-001",
+        "HST-002",
+        "HST-003",
+        "SEC-001",
+        "TLS-001"
+      ],
+      "found_ids": [
+        "CKI-001",
+        "CKI-002",
+        "CKI-003",
+        "COR-002",
+        "CSP-001",
+        "HST-001",
+        "HST-002",
+        "HST-003",
+        "HTP-003",
+        "SEC-001",
+        "TLS-001"
+      ],
+      "out_of_scope": [],
+      "expected_absent": [
+        {
+          "id": "HTP-003",
+          "reason": "Server header present (blanked product)"
+        }
+      ],
+      "server_responding": true,
+      "not_measured": false
+    },
+    "target14": {
+      "in_scope_expected": 1,
+      "in_scope_found": 1,
+      "in_scope_missed": 0,
+      "emitted_total": 2,
+      "justified_absent": 1,
+      "unexplained": 0,
+      "fp": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "deterministic": true,
+      "in_scope": [
+        "TLS-001"
+      ],
+      "found_ids": [
+        "HTP-003",
+        "TLS-001"
+      ],
+      "out_of_scope": [],
+      "expected_absent": [
+        {
+          "id": "HTP-003",
+          "reason": "Server header present (blanked product)"
         }
       ],
       "server_responding": true,
@@ -210,8 +304,8 @@
       "in_scope_expected": 2,
       "in_scope_found": 2,
       "in_scope_missed": 0,
-      "emitted_total": 3,
-      "justified_absent": 1,
+      "emitted_total": 5,
+      "justified_absent": 3,
       "unexplained": 0,
       "fp": 0,
       "recall": 1.0,
@@ -223,7 +317,9 @@
       ],
       "found_ids": [
         "HDR-002",
+        "HST-003",
         "HTP-003",
+        "SEC-001",
         "TLS-001"
       ],
       "out_of_scope": [],
@@ -239,29 +335,41 @@
         {
           "id": "HDR-003",
           "reason": "Scanner false positive - header present"
+        },
+        {
+          "id": "SEC-001",
+          "reason": "security.txt not published on lab target (informational)"
+        },
+        {
+          "id": "HST-003",
+          "reason": "HSTS present without preload directive (preload is opt-in; informational)"
         }
       ],
       "server_responding": true,
       "not_measured": false
     },
     "target3": {
-      "in_scope_expected": 2,
-      "in_scope_found": 2,
+      "in_scope_expected": 3,
+      "in_scope_found": 3,
       "in_scope_missed": 0,
-      "emitted_total": 3,
-      "justified_absent": 1,
+      "emitted_total": 6,
+      "justified_absent": 3,
       "unexplained": 0,
       "fp": 0,
       "recall": 1.0,
       "precision": 1.0,
       "deterministic": true,
       "in_scope": [
+        "CSP-005",
         "HDR-003",
         "TLS-001"
       ],
       "found_ids": [
+        "CSP-005",
         "HDR-003",
+        "HST-003",
         "HTP-003",
+        "SEC-001",
         "TLS-001"
       ],
       "out_of_scope": [],
@@ -277,12 +385,76 @@
         {
           "id": "HDR-002",
           "reason": "Scanner false positive - CSP present"
+        },
+        {
+          "id": "SEC-001",
+          "reason": "security.txt not published on lab target (informational)"
+        },
+        {
+          "id": "HST-003",
+          "reason": "HSTS present without preload directive (preload is opt-in; informational)"
         }
       ],
       "server_responding": true,
       "not_measured": false
     },
     "target6": {
+      "in_scope_expected": 8,
+      "in_scope_found": 8,
+      "in_scope_missed": 0,
+      "emitted_total": 11,
+      "justified_absent": 3,
+      "unexplained": 0,
+      "fp": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "deterministic": true,
+      "in_scope": [
+        "HDR-001",
+        "HDR-002",
+        "HDR-003",
+        "HDR-004",
+        "HDR-005",
+        "HDR-006",
+        "HDR-007",
+        "TLS-001"
+      ],
+      "found_ids": [
+        "FPR-001",
+        "HDR-001",
+        "HDR-002",
+        "HDR-003",
+        "HDR-004",
+        "HDR-005",
+        "HDR-006",
+        "HDR-007",
+        "HTP-003",
+        "SEC-001",
+        "TLS-001"
+      ],
+      "out_of_scope": [],
+      "expected_absent": [
+        {
+          "id": "HTP-003",
+          "reason": "Server banner disclosed"
+        },
+        {
+          "id": "DNS-003",
+          "reason": "no MX record on IP literal"
+        },
+        {
+          "id": "FPR-001",
+          "reason": "no fingerprint match"
+        },
+        {
+          "id": "SEC-001",
+          "reason": "security.txt not published on lab target (informational)"
+        }
+      ],
+      "server_responding": true,
+      "not_measured": false
+    },
+    "target9": {
       "in_scope_expected": 8,
       "in_scope_found": 8,
       "in_scope_missed": 0,
@@ -304,7 +476,6 @@
         "TLS-001"
       ],
       "found_ids": [
-        "FPR-001",
         "HDR-001",
         "HDR-002",
         "HDR-003",
@@ -313,56 +484,7 @@
         "HDR-006",
         "HDR-007",
         "HTP-003",
-        "TLS-001"
-      ],
-      "out_of_scope": [],
-      "expected_absent": [
-        {
-          "id": "HTP-003",
-          "reason": "Server banner disclosed"
-        },
-        {
-          "id": "DNS-003",
-          "reason": "no MX record on IP literal"
-        },
-        {
-          "id": "FPR-001",
-          "reason": "no fingerprint match"
-        }
-      ],
-      "server_responding": true,
-      "not_measured": false
-    },
-    "target9": {
-      "in_scope_expected": 8,
-      "in_scope_found": 8,
-      "in_scope_missed": 0,
-      "emitted_total": 9,
-      "justified_absent": 1,
-      "unexplained": 0,
-      "fp": 0,
-      "recall": 1.0,
-      "precision": 1.0,
-      "deterministic": true,
-      "in_scope": [
-        "HDR-001",
-        "HDR-002",
-        "HDR-003",
-        "HDR-004",
-        "HDR-005",
-        "HDR-006",
-        "HDR-007",
-        "TLS-001"
-      ],
-      "found_ids": [
-        "HDR-001",
-        "HDR-002",
-        "HDR-003",
-        "HDR-004",
-        "HDR-005",
-        "HDR-006",
-        "HDR-007",
-        "HTP-003",
+        "SEC-001",
         "TLS-001"
       ],
       "out_of_scope": [
@@ -383,6 +505,10 @@
         {
           "id": "FPR-001",
           "reason": "no fingerprint match"
+        },
+        {
+          "id": "SEC-001",
+          "reason": "security.txt not published on lab target (informational)"
         }
       ],
       "server_responding": true,

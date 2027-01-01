@@ -1,8 +1,8 @@
 # Inspectra Security Assessment Report
 
-**Target:** `http://127.0.0.1:7591`
-**Date:** 2027-01-01 22:31:17 IST
-**Tool:** inspectra 2.4.0
+**Target:** `http://127.0.0.1:35282`
+**Date:** 2027-01-01 23:42:18 IST
+**Tool:** inspectra 2.10.0
 **Mode:** passive (GET-only)
 **Duration:** 2.5s
 **Scope / Authorization:** scope: private-allowed
@@ -16,10 +16,10 @@
 | High | 0 |
 | Medium | 6 |
 | Low | 5 |
-| Info | 5 |
-| **Total** | **16** |
+| Info | 6 |
+| **Total** | **17** |
 
-Checks run: 8 · Skipped: none
+Checks run: 12 · Skipped: none
 
 | Category | Count |
 |----------|-------|
@@ -28,6 +28,7 @@ Checks run: 8 · Skipped: none
 | http | 1 |
 | robots | 2 |
 | security_headers | 8 |
+| security_txt | 1 |
 | tls | 1 |
 
 ## Findings
@@ -88,11 +89,11 @@ Checks run: 8 · Skipped: none
 
 - **Category:** tls
 - **Confidence:** High
-- **What was observed:** Could not establish a TLS connection to 127.0.0.1:7591: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1006)
+- **What was observed:** Could not establish a TLS connection to 127.0.0.1:35282: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1006)
 - **Why it matters:** Without HTTPS, all traffic — including credentials — is transmitted in plaintext.
 - **Recommendation:** Enable TLS on the server and redirect HTTP traffic to HTTPS.
 - **Evidence:**
-  - `TLS handshake to 127.0.0.1:7591 failed`
+  - `TLS handshake to 127.0.0.1:35282 failed`
 
 ### [LOW] CKI-003 — Cookie missing SameSite attribute: session
 
@@ -196,6 +197,17 @@ Checks run: 8 · Skipped: none
 - **Recommendation:** Remove the 'X-Powered-By' response header (or disable the framework option that adds it) to reduce information disclosure.
 - **Evidence:**
   - `X-Powered-By: PHP/7.4.3`
+
+### [INFO] SEC-001 — security.txt not found
+
+- **Category:** security_txt
+- **Confidence:** High
+- **Location:** `/.well-known/security.txt`
+- **What was observed:** GET /.well-known/security.txt on 127.0.0.1 did not return a security.txt file.
+- **Why it matters:** security.txt tells researchers how to report vulnerabilities. Its absence is common and not a vulnerability, but it leaves reporters without a defined contact path.
+- **Recommendation:** Publish /.well-known/security.txt with a Contact field and a future Expires date (RFC 9116), or confirm a different disclosure process.
+- **Evidence:**
+  - `GET /.well-known/security.txt -> not found`
 
 ---
 

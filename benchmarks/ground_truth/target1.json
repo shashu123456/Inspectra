@@ -18,6 +18,10 @@
     {
       "id": "HDR-006",
       "reason": "Scanner false positive - header present"
+    },
+    {
+      "id": "SEC-001",
+      "reason": "security.txt not published on lab target (informational)"
     }
   ]
 }

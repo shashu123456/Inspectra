@@ -82,10 +82,10 @@
   </p>
 
   <div class="grid">
-    <div class="card"><h3>9 check modules</h3><p>dns · ports · http · tls · headers · cookies · fingerprint · robots · directories</p></div>
+    <div class="card"><h3>12 check modules</h3><p>dns · ports · http · tls · headers · cookies · csp · hsts · cors · fingerprint · robots · security_txt (directories opt-in)</p></div>
     <div class="card"><h3>Explainable findings</h3><p>Every finding: what / why / evidence / confidence / severity / recommendation</p></div>
     <div class="card"><h3>4 report formats</h3><p>HTML (default) · Markdown · JSON · SARIF</p></div>
-    <div class="card"><h3>Quality gates</h3><p>241 tests · 90% coverage · strict mypy · ruff · CI 3.11/3.12</p></div>
+    <div class="card"><h3>Quality gates</h3><p>284 tests · 91% coverage · strict mypy · ruff · CI 3.11/3.12</p></div>
   </div>
 
   <div class="scanbox">
@@ -118,17 +118,21 @@
     </div>
   </div>
 
-  <h2 style="font-size:1.2rem">The nine checks</h2>
+  <h2 style="font-size:1.2rem">The twelve checks</h2>
   <table>
     <tr><th>Check</th><th>Rule IDs</th><th>What it observes</th></tr>
-    <tr><td><code>dns</code></td><td>DNS-001…004</td><td>A/AAAA/CNAME/MX/NS/TXT records, fail-fast on NXDOMAIN</td></tr>
+    <tr><td><code>dns</code></td><td>DNS-002…004</td><td>Resolution, MX, TXT records, fail-fast on NXDOMAIN</td></tr>
     <tr><td><code>ports</code></td><td>PRT-001…003</td><td>Nmap port discovery + service detection, sensitive-service flags</td></tr>
-    <tr><td><code>http</code></td><td>HTP-001…004</td><td>HTTP→HTTPS redirects, chains, error states, server disclosure</td></tr>
+    <tr><td><code>http</code></td><td>HTP-001…005</td><td>HTTP→HTTPS redirects, chains, error states, server disclosure</td></tr>
     <tr><td><code>tls</code></td><td>TLS-001…008</td><td>Cert expiry, self-signed, hostname mismatch, protocol versions</td></tr>
     <tr><td><code>headers</code></td><td>HDR-001…009</td><td>9 security-header rules (HSTS, CSP, XFO, XCTO, …)</td></tr>
-    <tr><td><code>cookies</code></td><td>CKI-001…004</td><td>Passive cookie audit: missing Secure/HttpOnly/SameSite, SameSite=None (no cookie values)</td></tr>
-    <tr><td><code>fingerprint</code></td><td>FPR-001</td><td>24 tech signatures: headers, cookies, meta-generator, body</td></tr>
+    <tr><td><code>cookies</code></td><td>CKI-001…006</td><td>Passive cookie audit: missing Secure/HttpOnly/SameSite, SameSite=None, __Secure-/__Host- prefixes (no cookie values)</td></tr>
+    <tr><td><code>csp</code></td><td>CSP-001…005</td><td>Passive Content-Security-Policy analysis: unsafe-inline/eval, wildcard, default-src, frame-ancestors</td></tr>
+    <tr><td><code>hsts</code></td><td>HST-001…003</td><td>HSTS preload eligibility: max-age, includeSubDomains, preload</td></tr>
+    <tr><td><code>cors</code></td><td>COR-001…002</td><td>Wildcard Access-Control-Allow-Origin, wildcard with credentials</td></tr>
+    <tr><td><code>fingerprint</code></td><td>FPR-001</td><td>Technology signatures from headers, cookies, meta-generator, body</td></tr>
     <tr><td><code>robots</code></td><td>ROB-001…003</td><td>robots.txt directives, disallowed paths, sitemaps</td></tr>
+    <tr><td><code>security_txt</code></td><td>SEC-001…005</td><td>RFC 9116 security.txt validation (one GET; missing file is info)</td></tr>
     <tr><td><code>directories</code></td><td>DIR-001…002</td><td>Opt-in, rate-limited path observation (150-path wordlist)</td></tr>
   </table>
 
@@ -139,7 +143,7 @@
 .venv\Scripts\python demo\server.py                          # this demo</pre>
 
   <footer>
-    Inspectra v2.4.0 — MIT licensed. A passive security assessment framework:
+    Inspectra v2.11.0 — MIT licensed. A passive security assessment framework:
     it observes, assesses, explains and reports; it never exploits.
     Only scan systems you own or are authorized to test.
   </footer>
@@ -158,7 +162,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => (
 btn.addEventListener("click", async () => {
   btn.disabled = true;
   spin.classList.add("on");
-  status.textContent = "Running the real Inspectra pipeline (dns → http → tls → headers → fingerprint → robots)…";
+  status.textContent = "Running the real Inspectra pipeline (12 checks)…";
   try {
     const res = await fetch("/api/scan");
     const data = await res.json();

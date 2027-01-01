@@ -22,7 +22,7 @@ Target → Authorize → Resolve & pin → Checks → Findings → Risk → Repo
 - `tls.py` — certificate expiry, self-signed and protocol checks
 - `http.py` — cached primary response, status, redirects, server disclosure
 - `headers.py` — security header presence
-- `cookies.py` — passive cookie attribute audit (`CKI-001`..`CKI-004`); reads the cached `Set-Cookie` headers, makes no request and never records cookie values
+- `cookies.py` — passive cookie attribute audit (`CKI-001`..`CKI-006`); reads the cached `Set-Cookie` headers, makes no request and never records cookie values
 - `csp.py` — Content-Security-Policy weakness analysis (`CSP-001`..`CSP-005`) from the cached header
 - `hsts.py` — HSTS preload eligibility (`HST-001`..`HST-003`) from the cached header
 - `cors.py` — CORS header review (`COR-001`..`COR-002`) from the cached headers
@@ -51,6 +51,7 @@ Checks run with bounded concurrency and per-host politeness. A missing Nmap bina
 - `markdown_report.py` — human-readable Markdown with mode/scope header, summary, category table and evidence
 - `html_report.py` — self-contained HTML with inline CSS only (no scripts, fonts or external assets), light/dark themes, responsive layout and print styles
 - `sarif_report.py` — SARIF 2.1.0 for CI/code-scanning upload; rule metadata includes `helpUri`, `defaultConfiguration.level`, tags and `security-severity`; each result has the correct `ruleIndex` for its deduplicated rule, `partialFingerprints` and a physical location
+- `compliance.py` — optional indicative mapping from rule IDs to OWASP ASVS 4.0.3 chapters or CIS Controls v8 controls (`--compliance asvs|cis`); the mapping is added to JSON, Markdown, HTML and SARIF reports and is an aid, not a certification
 
 Baselines are compared at this stage: `--save-baseline` writes a snapshot; `--baseline` emits only new findings.
 

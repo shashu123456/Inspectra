@@ -27,7 +27,9 @@ GROUND_TRUTH_DIR = ROOT / "benchmarks" / "ground_truth"
 OUTPUT = ROOT / "benchmarks" / "accuracy.json"
 DOCS_OUTPUT = ROOT / "docs" / "accuracy.md"
 
-MAX_EXPECTED_ABSENT = 3
+# Raised from 3 to 5 in 2.11.0: new checks add documented informational
+# findings (security.txt absence, HSTS preload info) that still need a reason.
+MAX_EXPECTED_ABSENT = 5
 
 NOT_MEASURED_FILE = ROOT / "benchmarks" / "not_measured.json"
 
@@ -64,6 +66,8 @@ PORTS = {
     "target10": 8010,
     "target11": 8011,
     "target12": 8012,
+    "target13": 8013,
+    "target14": 8014,
 }
 
 # Targets that need --directories (directory observation check).
@@ -147,7 +151,7 @@ def _server_responding(scheme: str, port: int) -> bool:
 
 
 def _normalize_expected_absent(truth: dict) -> list[dict]:
-    """Return expected_absent entries, each with id and reason, capped at 3."""
+    """Return expected_absent entries, each with id and reason, capped at 5."""
     absent = truth.get("expected_absent", [])
     normalized: list[dict] = []
     for entry in absent:

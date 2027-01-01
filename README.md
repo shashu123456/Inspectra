@@ -30,14 +30,14 @@ A live, recorded sample report is available on the [project site](https://shashu
 
 ```text
 Scan complete - 127.0.0.1
-Target: 127.0.0.1 - http://127.0.0.1:7591
+Target: 127.0.0.1 - http://127.0.0.1:35282
 Posture: 0.0 / 100 - F
 HIGH findings: 0
 MEDIUM findings: 6
 LOW findings: 5
-INFO findings: 5
+INFO findings: 6
 Elapsed: 2.5s
-Checks run: 8
+Checks run: 12
 Skipped: none
 
 Sev     Rule      Title                                       Where
@@ -47,25 +47,28 @@ MEDIUM  CKI-002   Cookie missing HttpOnly attribute:          /
 MEDIUM  HDR-001   Missing security header:                    GET / ->
 MEDIUM  HDR-002   Missing security header:                    GET / ->
 MEDIUM  HDR-003   Missing security header: X-Frame-Options    GET / -> X-Frame-Options header
-MEDIUM  TLS-001   HTTPS not available                         TLS handshake to 127.0.0.1:7591
+MEDIUM  TLS-001   HTTPS not available                         TLS handshake to 127.0.0.1:35282
 LOW     CKI-003   Cookie missing SameSite attribute:          /
-...
+LOW     HDR-004   Missing security header:                    GET / -> X-Content-Type-Options
+LOW     HDR-005   Missing security header: Referrer-Policy    GET / -> Referrer-Policy header
+LOW     HDR-006   Missing security header:                    GET / -> Permissions-Policy
+LOW     HDR-007   Missing security header:                    GET / ->
+INFO    FPR-001   Technologies identified                     Server: Werkzeug/3.1.6
+INFO    HDR-008   Header should be removed: X-Powered-By      X-Powered-By: PHP/7.4.3
+INFO    HTP-003   Web server software disclosed (with         Server: Werkzeug/3.1.6
+INFO    ROB-002   robots.txt disallows crawler access to      /admin
+INFO    ROB-003   Sitemap referenced in robots.txt            https://example.com/sitemap.xml
+INFO    SEC-001   security.txt not found                      /.well-known/security.txt
 
 Top fixes:
   1. Cookie missing Secure attribute: session  (CKI-001)
      Add the Secure attribute so the cookie is only sent over HTTPS.
-
-Next:
-  Open report:  /path/to/inspectra-report/runs/<ts>_127_0_0_1_8001
-  Open HTML:    /path/to/inspectra-report/runs/<ts>_127_0_0_1_8001/report.html
-  Re-run JSON:  inspectra scan http://127.0.0.1:8001 --yes --format json -o /path/to/runs/<ts>/report.json
-  Re-run SARIF: inspectra scan http://127.0.0.1:8001 --yes --format sarif -o /path/to/runs/<ts>/report.sarif
-  History:      /path/to/inspectra-report/latest (latest run)
-                /path/to/inspectra-report (all runs)
+...
 ```
 
-Example output from a real scan of the local fixture server. Cookie values are
-never shown: findings name the cookie and the missing attribute only.
+Example output from a real scan of the local fixture server (v2.11.0, 12
+checks). Cookie values are never shown: findings name the cookie and the
+missing attribute only.
 
 Every finding carries a rule ID, severity, confidence, evidence, why it matters, a recommendation, a fingerprint and a SHA-256 `evidence_hash`. See the [sample JSON report](https://github.com/shashu123456/Inspectra/blob/main/docs/reports/target1.json).
 
@@ -87,7 +90,10 @@ Every finding carries a rule ID, severity, confidence, evidence, why it matters,
 | Ports | `PRT-` | Open ports from Nmap (optional) |
 | Fingerprint | `FPR-` | Technology signals from cached responses |
 
-### Cookie rules (v2.4.0)
+All 55 rule IDs across the 12 built-in checks (13 with `--directories`) are
+listed in the [rule reference](https://github.com/shashu123456/Inspectra/blob/main/docs/rules.md).
+
+### Cookie rules (passive)
 
 | Rule | Severity | Finding | Fix |
 |------|----------|---------|-----|
@@ -117,11 +123,11 @@ Full detail: [docs/architecture.md](https://github.com/shashu123456/Inspectra/bl
 
 | Metric | Result |
 |--------|--------|
-| In-scope recall | **49/49 (100%)** across 8 measured lab targets |
-| Precision | **100%** — 0 unexplained false positives; 9 justified absences documented |
+| In-scope recall | **61/61 (100%)** across 10 measured lab targets |
+| Precision | **100%** — 0 unexplained false positives; 21 justified absences documented |
 | Determinism | Identical findings across 3 runs per target |
-| Test suite | **241 tests passed, 90% coverage** |
-| Current release | `inspectra-cli` v2.4.0 |
+| Test suite | **284 tests passed, 91% coverage** |
+| Current release | `inspectra-cli` v2.11.0 |
 
 Four additional lab targets are present but **not measured on this platform** (TLS handshake and path fixtures are unreliable on Windows). Nothing is claimed for them. See [docs/accuracy.md](https://github.com/shashu123456/Inspectra/blob/main/docs/accuracy.md) and the full [results page](https://github.com/shashu123456/Inspectra/blob/main/docs/RESULTS.md).
 
