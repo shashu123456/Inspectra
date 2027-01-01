@@ -41,6 +41,7 @@ def _load_checks() -> dict[str, Check]:
         http,
         ports,
         robots,
+        security_txt,
         tls,
     )
 
@@ -56,6 +57,7 @@ def _load_checks() -> dict[str, Check]:
         "cors": cors.run,
         "fingerprint": fingerprint.run,
         "robots": robots.run,
+        "security_txt": security_txt.run,
         "directories": directories.run,
     }
 
@@ -75,6 +77,7 @@ CHECK_DESCRIPTIONS: dict[str, str] = {
     "cors": "CORS misconfiguration (wildcard origins, wildcard with credentials)",
     "fingerprint": "Technology fingerprinting",
     "robots": "robots.txt inspection",
+    "security_txt": "RFC 9116 security.txt validation (one GET to /.well-known/security.txt)",
     "directories": "Exposed common paths (opt-in)",
 }
 
@@ -90,6 +93,7 @@ DEFAULT_CHECK_ORDER = [
     "cors",
     "fingerprint",
     "robots",
+    "security_txt",
 ]
 
 

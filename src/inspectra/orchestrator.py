@@ -220,6 +220,7 @@ def _run_concurrently(
                 "cors",
                 "fingerprint",
                 "robots",
+                "security_txt",
             }:
                 deps_ready = "http" in completed or "http" not in check_map
             elif name == "dns":

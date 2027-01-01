@@ -27,6 +27,7 @@ Target → Authorize → Resolve & pin → Checks → Findings → Risk → Repo
 - `hsts.py` — HSTS preload eligibility (`HST-001`..`HST-003`) from the cached header
 - `cors.py` — CORS header review (`COR-001`..`COR-002`) from the cached headers
 - `robots.py` — disallowed paths in `robots.txt`
+- `security_txt.py` — RFC 9116 security.txt validation (`SEC-001`..`SEC-005`); the only check that adds a request (`/.well-known/security.txt`)
 - `directories.py` — optional common-path probes
 - `ports.py` — optional Nmap-based open ports
 - `fingerprint.py` — technology signals from cached responses

@@ -82,6 +82,7 @@ Every finding carries a rule ID, severity, confidence, evidence, why it matters,
 | HSTS | `HST-` | HSTS preload eligibility: `max-age`, `includeSubDomains`, `preload` (passive) |
 | CORS | `COR-` | Wildcard origin, wildcard with credentials (passive) |
 | Robots | `ROB-` | Disallowed paths in `robots.txt` |
+| security.txt | `SEC-` | RFC 9116 security.txt validation (one GET, missing file is info) |
 | Directories | `DIR-` | Exposed common paths (opt-in) |
 | Ports | `PRT-` | Open ports from Nmap (optional) |
 | Fingerprint | `FPR-` | Technology signals from cached responses |

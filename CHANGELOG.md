@@ -4,6 +4,14 @@ All notable changes to Inspectra are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [2.9.0] - 2027-01-01
+
+### Added
+
+- **security.txt inspection** (`checks/security_txt.py`, RFC 9116): makes one GET to `/.well-known/security.txt` through the pinned, rate-limited client. `SEC-001` (info) reports a missing file; `SEC-002` (low) a missing `Contact`; `SEC-003` (low) a missing or invalid `Expires`; `SEC-004` (low) an expired `Expires`; `SEC-005` (low) malformed lines. Network errors degrade gracefully. In replay mode a missing fixture is treated as not fetched, so older fixture sets stay replayable; new recordings include the request.
+- **security.txt tests** (`tests/test_security_txt.py`, 10 tests): valid file, missing file, missing Contact, missing/invalid/expired Expires, malformed lines, combined problems, missing client, replay miss and registration order.
+- **Docs:** SEC rules in `docs/rules.md`, README check table, architecture and usage updates (one extra GET is documented).
+
 ## [2.8.0] - 2027-01-01
 
 ### Added

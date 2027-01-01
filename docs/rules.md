@@ -115,6 +115,37 @@ HTTPS-only delivery.
 `__Host-` cookies must be `Secure`, use `Path=/` and set no `Domain`. The
 evidence names the failed rule and never includes the cookie value.
 
+## security.txt (`security_txt`, v2.9.0, one GET)
+
+| Rule | Severity | What it means | Fix |
+|------|----------|---------------|-----|
+| `SEC-001` | info | `/.well-known/security.txt` is missing. | Publish a file with `Contact` and `Expires`. |
+| `SEC-002` | low | No `Contact` field. | Add at least one `Contact`. |
+| `SEC-003` | low | `Expires` missing or not ISO 8601. | Add a valid future `Expires`. |
+| `SEC-004` | low | `Expires` date is in the past. | Update the date after review. |
+| `SEC-005` | low | Lines do not match `Field: value`. | Fix line formatting. |
+
+### SEC-001
+
+Absence is common and informational. The check degrades gracefully on network
+errors and in replay mode when the fixture is missing.
+
+### SEC-002
+
+RFC 9116 requires at least one `Contact` field.
+
+### SEC-003
+
+RFC 9116 requires a valid ISO 8601 `Expires` date.
+
+### SEC-004
+
+An expired file may contain stale contacts and policy.
+
+### SEC-005
+
+Malformed lines are ignored by parsers, so their data is lost.
+
 ## Security headers (`security_headers`, passive)
 
 | Rule | Severity | Header | Fix |
